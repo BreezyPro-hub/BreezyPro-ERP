@@ -1,0 +1,202 @@
+{
+  "country": "ETHIOPIA",
+  "region": "East Africa",
+  "main_ports": "Djibouti (transit) — road/rail to Addis Ababa",
+  "documentation_complexity": "MEDIUM",
+  "official_languages": "English / Amharic",
+  "key_risks": "~35% import duty + 15% VAT; currency controls; ESA certificate possible; landlocked; all imports transit through Djibouti",
+  "recommended_payment_terms": "Advance payment or confirmed LC. Currency controls make DA risky.",
+  "phases": {
+    "A_PRE_SHIPMENT": [
+      {
+        "num": 1,
+        "document": "IEC Certificate (DGFT)",
+        "status": "☐ Pending",
+        "critical_notes": "Lifetime validity; linked to PAN",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 2,
+        "document": "GST Registration + LUT",
+        "status": "☐ Pending",
+        "critical_notes": "File LUT for zero-rated export without IGST payment",
+        "responsible": "Finance"
+      },
+      {
+        "num": 3,
+        "document": "AD Code (Bank)",
+        "status": "☐ Pending",
+        "critical_notes": "Registered at port of shipment; linked to ICEGATE",
+        "responsible": "Finance"
+      },
+      {
+        "num": 4,
+        "document": "Pre-Shipment Invoice",
+        "status": "☐ Pending",
+        "critical_notes": "Date = factory dispatch date; detailed description",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 5,
+        "document": "Packing List",
+        "status": "☐ Pending",
+        "critical_notes": "Match invoice quantities, weights, dimensions exactly",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 6,
+        "document": "Certificate of Origin",
+        "status": "☐ Pending",
+        "critical_notes": "From Indian Chamber of Commerce",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 7,
+        "document": "Certificate of Inspection",
+        "status": "☐ Pending",
+        "critical_notes": "Some machines require pre-shipment inspection to meet Ethiopian quality standards",
+        "responsible": "Documentation/IAF"
+      }
+    ],
+    "B_SHIPMENT": [
+      {
+        "num": 1,
+        "document": "Shipping Bill (ICEGATE)",
+        "status": "☐ Pending",
+        "critical_notes": "Filed by CHA; HS code must match invoice exactly",
+        "responsible": "CHA"
+      },
+      {
+        "num": 2,
+        "document": "Customs Examination",
+        "status": "☐ Pending",
+        "critical_notes": "Physical inspection ~10% probability",
+        "responsible": "CHA/Exporter"
+      },
+      {
+        "num": 3,
+        "document": "Let Export Order",
+        "status": "☐ Pending",
+        "critical_notes": "Customs NOC to ship",
+        "responsible": "CHA"
+      },
+      {
+        "num": 4,
+        "document": "VGM Declaration",
+        "status": "☐ Pending",
+        "critical_notes": "Verified Gross Mass; mandatory under IMO SOLAS",
+        "responsible": "Shipping"
+      },
+      {
+        "num": 5,
+        "document": "Bill of Lading (Clean On Board)",
+        "status": "☐ Pending",
+        "critical_notes": "3 originals; to Djibouti; transit documentation to Addis Ababa",
+        "responsible": "Shipping"
+      },
+      {
+        "num": 6,
+        "document": "Freight Payment Certificate",
+        "status": "☐ Pending",
+        "critical_notes": "From shipping line; needed for FOB calculation",
+        "responsible": "Shipping"
+      }
+    ],
+    "C_POST_SHIPMENT": [
+      {
+        "num": 1,
+        "document": "Commercial Invoice",
+        "status": "☐ Pending",
+        "critical_notes": "Date = B/L date; detailed description, origin, specifications, price",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 2,
+        "document": "Packing List",
+        "status": "☐ Pending",
+        "critical_notes": "Contents and dimensions",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 3,
+        "document": "Bill of Lading (3 Originals)",
+        "status": "☐ Pending",
+        "critical_notes": "To Djibouti; transit documentation to Addis Ababa",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 4,
+        "document": "Certificate of Origin",
+        "status": "☐ Pending",
+        "critical_notes": "For preferential tariff eligibility",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 5,
+        "document": "ESA Certificate",
+        "status": "☐ Pending",
+        "critical_notes": "Ethiopian Standards Agency may require compliance certificate for industrial machinery",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 6,
+        "document": "Marine Insurance Certificate",
+        "status": "☐ Pending",
+        "critical_notes": "If CIF terms; 110% of CIF value; cover should extend to Addis Ababa",
+        "responsible": "Finance"
+      },
+      {
+        "num": 7,
+        "document": "Shipment Advice",
+        "status": "☐ Pending",
+        "critical_notes": "Email to buyer with vessel, B/L no., ETD, ETA Djibouti, transit details",
+        "responsible": "Marketing"
+      },
+      {
+        "num": 8,
+        "document": "e-BRC (Bank Realization)",
+        "status": "☐ Pending",
+        "critical_notes": "After payment received; required for RoDTEP/drawback claims",
+        "responsible": "Finance"
+      }
+    ],
+    "D_BUYER_SIDE": [
+      {
+        "num": 1,
+        "document": "Import Permit / License",
+        "status": "☐ Verify",
+        "critical_notes": "Required depending on product category",
+        "responsible": "BUYER — VERIFY"
+      },
+      {
+        "num": 2,
+        "document": "Currency Approval",
+        "status": "☐ Verify",
+        "critical_notes": "Strict foreign exchange controls; payment terms may require central bank approval",
+        "responsible": "BUYER — VERIFY"
+      },
+      {
+        "num": 3,
+        "document": "Customs Broker Appointment",
+        "status": "☐ Verify",
+        "critical_notes": "Licensed agent handles Djibouti transit and Addis Ababa clearance",
+        "responsible": "BUYER"
+      },
+      {
+        "num": 4,
+        "document": "Transit Documentation",
+        "status": "☐ Verify",
+        "critical_notes": "For movement from Djibouti port to Addis Ababa",
+        "responsible": "BUYER/Forwarder"
+      }
+    ]
+  },
+  "special_notes": [
+    "• Approx. 35% import duty + 15% VAT on new machinery.",
+    "• Industrial machines may qualify for reduced duties or exemptions under manufacturing/infrastructure projects.",
+    "• All imports transit through Djibouti — factor in transshipment time and costs.",
+    "• Ethiopian Standards Agency (ESA) oversees machinery standards — verify compliance before shipment.",
+    "• Currency controls are strict; payment terms may require central bank approval.",
+    "• Plan for 7-14 days transit time from Djibouti to Addis Ababa."
+  ]
+}

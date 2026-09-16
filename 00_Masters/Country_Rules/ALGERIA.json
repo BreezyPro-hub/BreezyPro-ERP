@@ -1,0 +1,180 @@
+{
+  "country": "ALGERIA",
+  "region": "North Africa",
+  "main_ports": "Algiers / Oran / Annaba / Bejaia",
+  "documentation_complexity": "HIGH",
+  "official_languages": "French / Arabic",
+  "key_risks": "B/L legalization mandatory; import license required; complex licensing procedures; bureaucratic environment",
+  "recommended_payment_terms": "Confirmed LC at sight only. Avoid DA.",
+  "phases": {
+    "A_PRE_SHIPMENT": [
+      {
+        "num": 1,
+        "document": "IEC Certificate (DGFT)",
+        "status": "☐ Pending",
+        "critical_notes": "Lifetime validity; linked to PAN",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 2,
+        "document": "GST Registration + LUT",
+        "status": "☐ Pending",
+        "critical_notes": "File LUT for zero-rated export without IGST payment",
+        "responsible": "Finance"
+      },
+      {
+        "num": 3,
+        "document": "AD Code (Bank)",
+        "status": "☐ Pending",
+        "critical_notes": "Registered at port of shipment; linked to ICEGATE",
+        "responsible": "Finance"
+      },
+      {
+        "num": 4,
+        "document": "Pre-Shipment Invoice",
+        "status": "☐ Pending",
+        "critical_notes": "Date = factory dispatch date; match PO exactly",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 5,
+        "document": "Packing List",
+        "status": "☐ Pending",
+        "critical_notes": "Match invoice quantities, weights, dimensions exactly",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 6,
+        "document": "Certificate of Origin",
+        "status": "☐ Pending",
+        "critical_notes": "From Indian Chamber of Commerce",
+        "responsible": "Documentation"
+      }
+    ],
+    "B_SHIPMENT": [
+      {
+        "num": 1,
+        "document": "Shipping Bill (ICEGATE)",
+        "status": "☐ Pending",
+        "critical_notes": "Filed by CHA; HS code must match invoice exactly",
+        "responsible": "CHA"
+      },
+      {
+        "num": 2,
+        "document": "Customs Examination",
+        "status": "☐ Pending",
+        "critical_notes": "Physical inspection ~10% probability",
+        "responsible": "CHA/Exporter"
+      },
+      {
+        "num": 3,
+        "document": "Let Export Order",
+        "status": "☐ Pending",
+        "critical_notes": "Customs NOC to ship",
+        "responsible": "CHA"
+      },
+      {
+        "num": 4,
+        "document": "VGM Declaration",
+        "status": "☐ Pending",
+        "critical_notes": "Verified Gross Mass; mandatory under IMO SOLAS",
+        "responsible": "Shipping"
+      },
+      {
+        "num": 5,
+        "document": "Bill of Lading (Clean On Board)",
+        "status": "☐ Pending",
+        "critical_notes": "3 originals; MUST BE LEGALIZED for Algerian customs acceptance",
+        "responsible": "Shipping"
+      },
+      {
+        "num": 6,
+        "document": "Freight Payment Certificate",
+        "status": "☐ Pending",
+        "critical_notes": "From shipping line; needed for FOB calculation",
+        "responsible": "Shipping"
+      }
+    ],
+    "C_POST_SHIPMENT": [
+      {
+        "num": 1,
+        "document": "Commercial Invoice",
+        "status": "☐ Pending",
+        "critical_notes": "Date = B/L date; detailed description, HS code, CIF value",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 2,
+        "document": "Packing List",
+        "status": "☐ Pending",
+        "critical_notes": "Physical details; match commercial invoice exactly",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 3,
+        "document": "Legalized Bill of Lading",
+        "status": "☐ Pending",
+        "critical_notes": "MANDATORY: B/L must be authenticated/legalized for Algerian customs acceptance",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 4,
+        "document": "Certificate of Origin",
+        "status": "☐ Pending",
+        "critical_notes": "Required for customs clearance",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 5,
+        "document": "Marine Insurance Certificate",
+        "status": "☐ Pending",
+        "critical_notes": "If CIF terms; 110% of CIF value",
+        "responsible": "Finance"
+      },
+      {
+        "num": 6,
+        "document": "Shipment Advice",
+        "status": "☐ Pending",
+        "critical_notes": "Email to buyer with vessel, B/L no., ETD, ETA",
+        "responsible": "Marketing"
+      },
+      {
+        "num": 7,
+        "document": "e-BRC (Bank Realization)",
+        "status": "☐ Pending",
+        "critical_notes": "After payment received; required for RoDTEP/drawback claims",
+        "responsible": "Finance"
+      }
+    ],
+    "D_BUYER_SIDE": [
+      {
+        "num": 1,
+        "document": "Import License",
+        "status": "☐ Verify",
+        "critical_notes": "MANDATORY for most commercial goods",
+        "responsible": "BUYER — VERIFY BEFORE SHIPPING"
+      },
+      {
+        "num": 2,
+        "document": "Customs Broker Appointment",
+        "status": "☐ Verify",
+        "critical_notes": "Licensed agent handles Algiers/Oran clearance",
+        "responsible": "BUYER"
+      },
+      {
+        "num": 3,
+        "document": "B/L Legalization",
+        "status": "☐ Verify",
+        "critical_notes": "MANDATORY: Bill of Lading must be legalized/authenticated before submission",
+        "responsible": "BUYER"
+      }
+    ]
+  },
+  "special_notes": [
+    "• Bill of Lading LEGALIZATION is MANDATORY — without it, customs may refuse acceptance.",
+    "• Complex licensing procedures; preferential treatment for new machines.",
+    "• French and Arabic are official languages.",
+    "• Bureaucratic environment — documentation must be perfect.",
+    "• Plan extra time for B/L legalization process before shipment."
+  ]
+}

@@ -1,0 +1,10 @@
+streamlit
+pandas
+sqlalchemy
+psycopg2-binary
+supabase
+jinja2
+xhtml2pdf
+python-docx
+openpyxl
+reportlab

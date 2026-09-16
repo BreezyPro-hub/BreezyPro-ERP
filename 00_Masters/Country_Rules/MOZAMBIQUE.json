@@ -1,0 +1,202 @@
+{
+  "country": "MOZAMBIQUE",
+  "region": "Maputo / Beira / Nacala",
+  "main_ports": "MEDIUM",
+  "documentation_complexity": "Portuguese",
+  "official_languages": "Licensed clearing agent mandatory; DU (Documento Unico) required; Intertek PSI may apply.",
+  "key_risks": "PVoC/CoC required; radiation screening mandatory from May 2026; IDF fee 2.5% of CIF; railway development levy 2%",
+  "recommended_payment_terms": "LC at sight or DP recommended. DA acceptable with ECGC cover for established buyers.",
+  "phases": {
+    "A_PRE_SHIPMENT": [
+      {
+        "num": 1,
+        "document": "IEC Certificate (DGFT)",
+        "status": "☐ Pending",
+        "critical_notes": "Lifetime validity; linked to PAN",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 2,
+        "document": "GST Registration + LUT",
+        "status": "☐ Pending",
+        "critical_notes": "File LUT for zero-rated export without IGST payment",
+        "responsible": "Finance"
+      },
+      {
+        "num": 3,
+        "document": "AD Code (Bank)",
+        "status": "☐ Pending",
+        "critical_notes": "Registered at port of shipment; linked to ICEGATE",
+        "responsible": "Finance"
+      },
+      {
+        "num": 4,
+        "document": "Pre-Shipment Invoice",
+        "status": "☐ Pending",
+        "critical_notes": "Date = factory dispatch date; match PO exactly",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 5,
+        "document": "Pre-Shipment Inspection (Intertek)",
+        "status": "☐ Pending",
+        "critical_notes": "MANDATORY for Mozambique depending on goods. Intertek is the appointed agency. Verify if required for capital goods/rigs before shipping.",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 6,
+        "document": "Certificate of Origin",
+        "status": "☐ Pending",
+        "critical_notes": "From Indian Chamber of Commerce; for COMESA/EAC preferential rates",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 7,
+        "document": "PVoC / CoC (KEBS)",
+        "status": "☐ Pending",
+        "critical_notes": "MANDATORY for regulated goods. New contracts effective Feb 2026. Issued by SGS, Bureau Veritas, Intertek, COTECNA. Without CoC = destination inspection at 0.6% of customs value.",
+        "responsible": "Documentation/IAF"
+      }
+    ],
+    "B_SHIPMENT": [
+      {
+        "num": 1,
+        "document": "Shipping Bill (ICEGATE)",
+        "status": "☐ Pending",
+        "critical_notes": "Filed by CHA; HS code must match invoice exactly",
+        "responsible": "CHA"
+      },
+      {
+        "num": 2,
+        "document": "Customs Examination",
+        "status": "☐ Pending",
+        "critical_notes": "Physical inspection ~10% probability; radiation screening from May 2026",
+        "responsible": "CHA/Exporter"
+      },
+      {
+        "num": 3,
+        "document": "Let Export Order",
+        "status": "☐ Pending",
+        "critical_notes": "Customs NOC to ship",
+        "responsible": "CHA"
+      },
+      {
+        "num": 4,
+        "document": "VGM Declaration",
+        "status": "☐ Pending",
+        "critical_notes": "Verified Gross Mass; mandatory under IMO SOLAS",
+        "responsible": "Shipping"
+      },
+      {
+        "num": 5,
+        "document": "Bill of Lading (Clean On Board)",
+        "status": "☐ Pending",
+        "critical_notes": "3 originals; original required for sea freight clearance",
+        "responsible": "Shipping"
+      },
+      {
+        "num": 6,
+        "document": "Freight Payment Certificate",
+        "status": "☐ Pending",
+        "critical_notes": "From shipping line; needed for FOB calculation",
+        "responsible": "Shipping"
+      }
+    ],
+    "C_POST_SHIPMENT": [
+      {
+        "num": 1,
+        "document": "Commercial Invoice",
+        "status": "☐ Pending",
+        "critical_notes": "Date = B/L date. Must include: full description, first 6 digits of HS code, transport details, weights/dimensions, CIF value, Incoterm, country of origin, manufacturer name/address. Add declaration: 'We confirm goods are supplied from stock.'",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 2,
+        "document": "Packing List",
+        "status": "☐ Pending",
+        "critical_notes": "Must match invoice exactly in quantities, descriptions, weights",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 3,
+        "document": "Bill of Lading (3 Originals)",
+        "status": "☐ Pending",
+        "critical_notes": "Clean On Board; required for sea freight",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 4,
+        "document": "Certificate of Origin",
+        "status": "☐ Pending",
+        "critical_notes": "Required for COMESA/EAC tariff preferences",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 5,
+        "document": "PVoC/CoC Certificate",
+        "status": "☐ Pending",
+        "critical_notes": "Original; mandatory for regulated goods",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 6,
+        "document": "Marine Insurance Certificate",
+        "status": "☐ Pending",
+        "critical_notes": "If CIF terms; 110% of CIF value",
+        "responsible": "Finance"
+      },
+      {
+        "num": 7,
+        "document": "Shipment Advice",
+        "status": "☐ Pending",
+        "critical_notes": "Email to buyer with vessel, B/L no., ETD, ETA",
+        "responsible": "Marketing"
+      },
+      {
+        "num": 8,
+        "document": "e-BRC (Bank Realization)",
+        "status": "☐ Pending",
+        "critical_notes": "After payment received; required for RoDTEP/drawback claims",
+        "responsible": "Finance"
+      }
+    ],
+    "D_BUYER_SIDE": [
+      {
+        "num": 1,
+        "document": "Import Declaration Form (IDF)",
+        "status": "☐ Verify",
+        "critical_notes": "MANDATORY: Filed electronically via KRA iCMS portal BEFORE goods arrive. Fee: 2.5% of CIF value.",
+        "responsible": "BUYER — VERIFY BEFORE SHIPPING"
+      },
+      {
+        "num": 2,
+        "document": "KRA Registration",
+        "status": "☐ Verify",
+        "critical_notes": "Buyer must be registered with Kenya Revenue Authority",
+        "responsible": "BUYER — VERIFY"
+      },
+      {
+        "num": 3,
+        "document": "Customs Broker Appointment",
+        "status": "☐ Verify",
+        "critical_notes": "Licensed clearing agent handles Mombasa port clearance",
+        "responsible": "BUYER"
+      },
+      {
+        "num": 4,
+        "document": "Radiation Screening Clearance",
+        "status": "☐ Verify",
+        "critical_notes": "Mandatory from May 2026 for all cargo at Kenyan ports",
+        "responsible": "BUYER/Port Authority"
+      }
+    ]
+  },
+  "special_notes": [
+    "• PVoC contracts were reset in February 2026. Ensure your IAF (inspection agent) is on the current approved list.",
+    "• Radiation screening is mandatory from 1 May 2026 for ALL cargo at Kenyan ports. Factor in potential delays.",
+    "• Railway Development Levy increased to 2% in December 2024. Buyer must pay this at clearance.",
+    "• KRA uses risk-based assessment. Undervaluation penalties can exceed original duty amount.",
+    "• Documentation mismatches are the #1 cause of delays at Mombasa port.",
+    "• If shipping to Nairobi ICD, ensure B/L shows 'Mombasa' as port of discharge with inland destination noted."
+  ]
+}

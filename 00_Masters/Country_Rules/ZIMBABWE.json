@@ -1,0 +1,209 @@
+{
+  "country": "ZIMBABWE",
+  "region": "Southern Africa",
+  "main_ports": "Harare (inland via Beira, Mozambique or Durban, South Africa)",
+  "documentation_complexity": "HIGH",
+  "official_languages": "English",
+  "key_risks": "Landlocked; CBCA Certificate of Conformity mandatory (SI 35 of 2024) — no cert = 12% CIF penalty + destination inspection delay; ZIMRA BPN registration mandatory; forex/ZiG currency risk",
+  "recommended_payment_terms": "Advance Payment or Confirmed Irrevocable LC only. Avoid DA/DP — currency and forex-availability risk (ZiG).",
+  "phases": {
+    "A_PRE_SHIPMENT": [
+      {
+        "num": 1,
+        "document": "IEC Certificate (DGFT)",
+        "status": "☐ Pending",
+        "critical_notes": "Lifetime validity; linked to PAN",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 2,
+        "document": "GST Registration + LUT",
+        "status": "☐ Pending",
+        "critical_notes": "File LUT for zero-rated export without IGST payment",
+        "responsible": "Finance"
+      },
+      {
+        "num": 3,
+        "document": "AD Code (Bank)",
+        "status": "☐ Pending",
+        "critical_notes": "Registered at port of shipment; linked to ICEGATE",
+        "responsible": "Finance"
+      },
+      {
+        "num": 4,
+        "document": "Pre-Shipment Invoice",
+        "status": "☐ Pending",
+        "critical_notes": "Date = factory dispatch date; match PO exactly",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 5,
+        "document": "Packing List",
+        "status": "☐ Pending",
+        "critical_notes": "Match invoice quantities, weights, dimensions exactly",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 6,
+        "document": "Certificate of Origin",
+        "status": "☐ Pending",
+        "critical_notes": "From Indian Chamber of Commerce; confirm current India-Zimbabwe preferential status before relying on it",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 7,
+        "document": "CBCA Certificate of Conformity (Pre-Shipment)",
+        "status": "☐ Pending",
+        "critical_notes": "MANDATORY under SI 35 of 2024; book inspection with an appointed body (Bureau Veritas / Cotecna / EAA) in India BEFORE shipment; covers machinery categories",
+        "responsible": "Documentation/IAF"
+      }
+    ],
+    "B_SHIPMENT": [
+      {
+        "num": 1,
+        "document": "Shipping Bill (ICEGATE)",
+        "status": "☐ Pending",
+        "critical_notes": "Filed by CHA at Indian port; HS code must match invoice exactly",
+        "responsible": "CHA"
+      },
+      {
+        "num": 2,
+        "document": "Customs Examination",
+        "status": "☐ Pending",
+        "critical_notes": "Physical inspection ~10% probability at Indian port",
+        "responsible": "CHA/Exporter"
+      },
+      {
+        "num": 3,
+        "document": "Let Export Order",
+        "status": "☐ Pending",
+        "critical_notes": "Customs NOC to ship from Indian port",
+        "responsible": "CHA"
+      },
+      {
+        "num": 4,
+        "document": "VGM Declaration",
+        "status": "☐ Pending",
+        "critical_notes": "Verified Gross Mass; mandatory under IMO SOLAS",
+        "responsible": "Shipping"
+      },
+      {
+        "num": 5,
+        "document": "Bill of Lading (Clean On Board)",
+        "status": "☐ Pending",
+        "critical_notes": "Through B/L or port-to-port + inland transport docs via Beira/Durban to Harare",
+        "responsible": "Shipping"
+      },
+      {
+        "num": 6,
+        "document": "Freight Payment Certificate",
+        "status": "☐ Pending",
+        "critical_notes": "From shipping line; needed for FOB/CIF calculation",
+        "responsible": "Shipping"
+      }
+    ],
+    "C_POST_SHIPMENT": [
+      {
+        "num": 1,
+        "document": "Commercial Invoice",
+        "status": "☐ Pending",
+        "critical_notes": "Date = B/L date; detailed description, HS code, CIF value",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 2,
+        "document": "Packing List",
+        "status": "☐ Pending",
+        "critical_notes": "Physical details; match commercial invoice exactly",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 3,
+        "document": "Bill of Lading (3 Originals)",
+        "status": "☐ Pending",
+        "critical_notes": "Clean On Board; if through B/L, ensure inland leg via Beira/Durban to Harare is covered",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 4,
+        "document": "Certificate of Origin",
+        "status": "☐ Pending",
+        "critical_notes": "Confirm current preferential status before relying on it for duty relief",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 5,
+        "document": "CBCA Certificate of Conformity (Original)",
+        "status": "☐ Pending",
+        "critical_notes": "MANDATORY; issued by Bureau Veritas/Cotecna/EAA in India; required at ZIMRA clearance under SI 35 of 2024",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 6,
+        "document": "Marine Insurance Certificate",
+        "status": "☐ Pending",
+        "critical_notes": "If CIF terms; 110% of CIF value; cover should extend to Harare",
+        "responsible": "Finance"
+      },
+      {
+        "num": 7,
+        "document": "Shipment Advice",
+        "status": "☐ Pending",
+        "critical_notes": "Email to buyer with vessel, B/L no., ETD, ETA, transit details",
+        "responsible": "Marketing"
+      },
+      {
+        "num": 8,
+        "document": "e-BRC (Bank Realization)",
+        "status": "☐ Pending",
+        "critical_notes": "After payment received; required for RoDTEP/drawback claims",
+        "responsible": "Finance"
+      }
+    ],
+    "D_BUYER_SIDE": [
+      {
+        "num": 1,
+        "document": "CD1 Form (Exchange Control Declaration)",
+        "status": "☐ Verify",
+        "critical_notes": "MANDATORY: obtained from a Zimbabwean commercial bank; required to lodge the Bill of Entry",
+        "responsible": "BUYER — VERIFY BEFORE SHIPPING"
+      },
+      {
+        "num": 2,
+        "document": "ZIMRA BPN + ASYCUDA World Registration",
+        "status": "☐ Verify",
+        "critical_notes": "MANDATORY: Buyer needs a Business Partner Number (BPN) and ASYCUDA World access to clear goods",
+        "responsible": "BUYER"
+      },
+      {
+        "num": 3,
+        "document": "Import Permit/License (Ministry of Industry & Commerce)",
+        "status": "☐ Verify",
+        "critical_notes": "Required for regulated machinery categories; verify HS code classification before shipment",
+        "responsible": "BUYER — VERIFY"
+      },
+      {
+        "num": 4,
+        "document": "ITF263 Tax Clearance Certificate",
+        "status": "☐ Verify",
+        "critical_notes": "If buyer lacks this, a 10% Informal Cross Border Trader's Tax applies on CIF value on top of duties",
+        "responsible": "BUYER"
+      },
+      {
+        "num": 5,
+        "document": "Customs Broker / Clearing Agent Appointment",
+        "status": "☐ Verify",
+        "critical_notes": "Licensed agent required to file the Bill of Entry (Form 21) via ASYCUDA World and manage Beira/Durban transit",
+        "responsible": "BUYER"
+      }
+    ]
+  },
+  "special_notes": [
+    "• Zimbabwe is landlocked — imports typically transit via Beira (Mozambique, shortest route to Harare) or Durban (South Africa, longer but more established route).",
+    "• CBCA (SI 35 of 2024) mandates a pre-shipment Certificate of Conformity from an appointed body (Bureau Veritas, Cotecna, or EAA) in India for regulated machinery. No cert = destination inspection at importer’s cost, 12% CIF penalty, or re-export/seizure.",
+    "• SAZ conducts destination verification only when the pre-shipment CoC is missing — slower and costlier. Always arrange CBCA inspection in India before dispatch.",
+    "• Currency: Zimbabwe uses ZiG (Zimbabwe Gold) alongside USD. Confirm the buyer’s payment currency and forex availability before shipping — avoid open account or unsecured DA terms.",
+    "• All customs declarations are processed via ASYCUDA World; buyer must have a valid ZIMRA BPN and a registered clearing agent lined up before cargo arrives.",
+    "• Verify the current CBCA product coverage list for drilling/borehole rig machinery with Bureau Veritas Zimbabwe (or Cotecna/EAA) before booking pre-shipment inspection."
+  ]
+}

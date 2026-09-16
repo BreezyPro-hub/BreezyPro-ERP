@@ -1,0 +1,195 @@
+{
+  "country": "DRC",
+  "region": "Central Africa",
+  "main_ports": "Matadi (main) / Boma",
+  "documentation_complexity": "HIGH",
+  "official_languages": "French",
+  "key_risks": "OCC 1.5% tax on all imports >$10,000; documentation chaos; mining equipment may qualify for 2-5% duty incentive; French required",
+  "recommended_payment_terms": "Advance payment or confirmed LC only. Avoid DA due to documentation chaos and payment uncertainty.",
+  "phases": {
+    "A_PRE_SHIPMENT": [
+      {
+        "num": 1,
+        "document": "IEC Certificate (DGFT)",
+        "status": "☐ Pending",
+        "critical_notes": "Lifetime validity; linked to PAN",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 2,
+        "document": "GST Registration + LUT",
+        "status": "☐ Pending",
+        "critical_notes": "File LUT for zero-rated export without IGST payment",
+        "responsible": "Finance"
+      },
+      {
+        "num": 3,
+        "document": "AD Code (Bank)",
+        "status": "☐ Pending",
+        "critical_notes": "Registered at port of shipment; linked to ICEGATE",
+        "responsible": "Finance"
+      },
+      {
+        "num": 4,
+        "document": "Pre-Shipment Invoice",
+        "status": "☐ Pending",
+        "critical_notes": "Date = factory dispatch date; detailed description in French preferred",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 5,
+        "document": "Packing List",
+        "status": "☐ Pending",
+        "critical_notes": "Match invoice quantities, weights, dimensions exactly",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 6,
+        "document": "Certificate of Origin",
+        "status": "☐ Pending",
+        "critical_notes": "From Indian Chamber of Commerce",
+        "responsible": "Documentation"
+      }
+    ],
+    "B_SHIPMENT": [
+      {
+        "num": 1,
+        "document": "Shipping Bill (ICEGATE)",
+        "status": "☐ Pending",
+        "critical_notes": "Filed by CHA; HS code must match invoice exactly",
+        "responsible": "CHA"
+      },
+      {
+        "num": 2,
+        "document": "Customs Examination",
+        "status": "☐ Pending",
+        "critical_notes": "Physical inspection ~10% probability",
+        "responsible": "CHA/Exporter"
+      },
+      {
+        "num": 3,
+        "document": "Let Export Order",
+        "status": "☐ Pending",
+        "critical_notes": "Customs NOC to ship",
+        "responsible": "CHA"
+      },
+      {
+        "num": 4,
+        "document": "VGM Declaration",
+        "status": "☐ Pending",
+        "critical_notes": "Verified Gross Mass; mandatory under IMO SOLAS",
+        "responsible": "Shipping"
+      },
+      {
+        "num": 5,
+        "document": "Bill of Lading (Clean On Board)",
+        "status": "☐ Pending",
+        "critical_notes": "3 originals; discharge port Matadi or Boma",
+        "responsible": "Shipping"
+      },
+      {
+        "num": 6,
+        "document": "Freight Payment Certificate",
+        "status": "☐ Pending",
+        "critical_notes": "From shipping line; needed for FOB calculation",
+        "responsible": "Shipping"
+      }
+    ],
+    "C_POST_SHIPMENT": [
+      {
+        "num": 1,
+        "document": "Commercial Invoice",
+        "status": "☐ Pending",
+        "critical_notes": "Date = B/L date. Detailed description, HS code, CIF value. French translation recommended.",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 2,
+        "document": "Packing List",
+        "status": "☐ Pending",
+        "critical_notes": "Physical details; match commercial invoice exactly",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 3,
+        "document": "Bill of Lading (3 Originals)",
+        "status": "☐ Pending",
+        "critical_notes": "Clean On Board; required for sea freight",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 4,
+        "document": "Certificate of Origin",
+        "status": "☐ Pending",
+        "critical_notes": "Required for customs clearance",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 5,
+        "document": "Marine Insurance Certificate",
+        "status": "☐ Pending",
+        "critical_notes": "If CIF terms; 110% of CIF value",
+        "responsible": "Finance"
+      },
+      {
+        "num": 6,
+        "document": "Shipment Advice",
+        "status": "☐ Pending",
+        "critical_notes": "Email to buyer with vessel, B/L no., ETD, ETA",
+        "responsible": "Marketing"
+      },
+      {
+        "num": 7,
+        "document": "e-BRC (Bank Realization)",
+        "status": "☐ Pending",
+        "critical_notes": "After payment received; required for RoDTEP/drawback claims",
+        "responsible": "Finance"
+      }
+    ],
+    "D_BUYER_SIDE": [
+      {
+        "num": 1,
+        "document": "OCC Inspection & Tax",
+        "status": "☐ Verify",
+        "critical_notes": "MANDATORY: Office Congolese Control charges 1.5% ad valorem on ALL imports exceeding $10,000.",
+        "responsible": "BUYER — VERIFY"
+      },
+      {
+        "num": 2,
+        "document": "Import License",
+        "status": "☐ Verify",
+        "critical_notes": "May be required depending on product category",
+        "responsible": "BUYER — VERIFY"
+      },
+      {
+        "num": 3,
+        "document": "Mining Code Incentives",
+        "status": "☐ Verify",
+        "critical_notes": "Mining equipment may qualify for 2% duty (pre-operation) or 5% (post-operation). Buyer should verify with Ministry of Mines.",
+        "responsible": "BUYER — VERIFY"
+      },
+      {
+        "num": 4,
+        "document": "VAT Payment",
+        "status": "☐ Verify",
+        "critical_notes": "16% VAT applicable",
+        "responsible": "BUYER"
+      },
+      {
+        "num": 5,
+        "document": "Customs Broker Appointment",
+        "status": "☐ Verify",
+        "critical_notes": "Experienced local agent ESSENTIAL due to documentation complexity",
+        "responsible": "BUYER"
+      }
+    ]
+  },
+  "special_notes": [
+    "• OCC controls ALL import-export verification. Their 1.5% tax is non-negotiable on imports >$10,000.",
+    "• Tariff structure: 5% equipment goods, 10% industrial inputs/spare parts, 20% finished products.",
+    "• Mining equipment may qualify for reduced duties (2-5%) under Mining Code. Buyer must apply for this benefit.",
+    "• French is official language. Consider translating key commercial documents.",
+    "• Documentation challenges are significant. Work with experienced local agent who understands OCC procedures.",
+    "• Matadi port infrastructure is limited. Plan for potential delays in unloading heavy machinery."
+  ]
+}

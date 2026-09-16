@@ -1,0 +1,194 @@
+{
+  "country": "MOROCCO",
+  "region": "North Africa",
+  "main_ports": "Casablanca / Tangier Med / Agadir",
+  "documentation_complexity": "MEDIUM",
+  "official_languages": "French / Arabic",
+  "key_risks": "ISPM 15 for wooden pallets; 20% VAT; labeling in French/Arabic; standard (non-preferential) customs duty applies — India is not a Pan-Euro-Med (PEM) partner",
+  "recommended_payment_terms": "LC at sight or DP recommended.",
+  "phases": {
+    "A_PRE_SHIPMENT": [
+      {
+        "num": 1,
+        "document": "IEC Certificate (DGFT)",
+        "status": "☐ Pending",
+        "critical_notes": "Lifetime validity; linked to PAN",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 2,
+        "document": "GST Registration + LUT",
+        "status": "☐ Pending",
+        "critical_notes": "File LUT for zero-rated export without IGST payment",
+        "responsible": "Finance"
+      },
+      {
+        "num": 3,
+        "document": "AD Code (Bank)",
+        "status": "☐ Pending",
+        "critical_notes": "Registered at port of shipment; linked to ICEGATE",
+        "responsible": "Finance"
+      },
+      {
+        "num": 4,
+        "document": "Pre-Shipment Invoice",
+        "status": "☐ Pending",
+        "critical_notes": "Date = factory dispatch date; match PO exactly",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 5,
+        "document": "Packing List",
+        "status": "☐ Pending",
+        "critical_notes": "Match invoice quantities, weights, dimensions exactly",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 6,
+        "document": "Certificate of Origin",
+        "status": "☐ Pending",
+        "critical_notes": "From Indian Chamber of Commerce. NOTE: the PEM 'revised rules' origin wording applies only to EU/PEM-partner trade (Morocco-EU, EFTA, Turkey, etc.) — India is not a PEM Convention party, so this wording is NOT applicable to India-origin certificates. Standard Certificate of Origin only.",
+        "responsible": "Documentation"
+      }
+    ],
+    "B_SHIPMENT": [
+      {
+        "num": 1,
+        "document": "Shipping Bill (ICEGATE)",
+        "status": "☐ Pending",
+        "critical_notes": "Filed by CHA; HS code must match invoice exactly",
+        "responsible": "CHA"
+      },
+      {
+        "num": 2,
+        "document": "Customs Examination",
+        "status": "☐ Pending",
+        "critical_notes": "Physical inspection ~10% probability",
+        "responsible": "CHA/Exporter"
+      },
+      {
+        "num": 3,
+        "document": "Let Export Order",
+        "status": "☐ Pending",
+        "critical_notes": "Customs NOC to ship",
+        "responsible": "CHA"
+      },
+      {
+        "num": 4,
+        "document": "VGM Declaration",
+        "status": "☐ Pending",
+        "critical_notes": "Verified Gross Mass; mandatory under IMO SOLAS",
+        "responsible": "Shipping"
+      },
+      {
+        "num": 5,
+        "document": "Bill of Lading (Clean On Board)",
+        "status": "☐ Pending",
+        "critical_notes": "3 originals; discharge port Casablanca/Tangier/Agadir",
+        "responsible": "Shipping"
+      },
+      {
+        "num": 6,
+        "document": "Freight Payment Certificate",
+        "status": "☐ Pending",
+        "critical_notes": "From shipping line; needed for FOB calculation",
+        "responsible": "Shipping"
+      }
+    ],
+    "C_POST_SHIPMENT": [
+      {
+        "num": 1,
+        "document": "Commercial Invoice",
+        "status": "☐ Pending",
+        "critical_notes": "Date = B/L date; detailed description, HS code, CIF value",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 2,
+        "document": "Packing List",
+        "status": "☐ Pending",
+        "critical_notes": "Physical details; match commercial invoice exactly",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 3,
+        "document": "Bill of Lading (3 Originals)",
+        "status": "☐ Pending",
+        "critical_notes": "Clean On Board; required for sea freight",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 4,
+        "document": "Certificate of Origin",
+        "status": "☐ Pending",
+        "critical_notes": "Standard Certificate of Origin for customs clearance. NOTE: 'revised rules' PEM wording does NOT apply — that's an EU/PEM-partner mechanism, not relevant to India-origin shipments. Do not add it.",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 5,
+        "document": "Delivery Order",
+        "status": "☐ Pending",
+        "critical_notes": "Required for clearance",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 6,
+        "document": "Marine Insurance Certificate",
+        "status": "☐ Pending",
+        "critical_notes": "If CIF terms; 110% of CIF value",
+        "responsible": "Finance"
+      },
+      {
+        "num": 7,
+        "document": "Shipment Advice",
+        "status": "☐ Pending",
+        "critical_notes": "Email to buyer with vessel, B/L no., ETD, ETA",
+        "responsible": "Marketing"
+      },
+      {
+        "num": 8,
+        "document": "e-BRC (Bank Realization)",
+        "status": "☐ Pending",
+        "critical_notes": "After payment received; required for RoDTEP/drawback claims",
+        "responsible": "Finance"
+      }
+    ],
+    "D_BUYER_SIDE": [
+      {
+        "num": 1,
+        "document": "Customs Declaration (DAU)",
+        "status": "☐ Verify",
+        "critical_notes": "Required for all imports",
+        "responsible": "BUYER"
+      },
+      {
+        "num": 2,
+        "document": "Import License",
+        "status": "☐ Verify",
+        "critical_notes": "For restricted items",
+        "responsible": "BUYER — VERIFY"
+      },
+      {
+        "num": 3,
+        "document": "VAT Payment",
+        "status": "☐ Verify",
+        "critical_notes": "20% on CIF + duty",
+        "responsible": "BUYER"
+      },
+      {
+        "num": 4,
+        "document": "Customs Broker Appointment",
+        "status": "☐ Verify",
+        "critical_notes": "Licensed agent handles Casablanca/Tangier clearance",
+        "responsible": "BUYER"
+      }
+    ]
+  },
+  "special_notes": [
+    "• Customs duty: 2.5% to 40% depending on product; VAT 20% on CIF + duty.",
+    "• No India-Morocco preferential trade agreement exists (unlike the U.S.-Morocco FTA, which does not apply here) — standard MFN customs duty (2.5%-40%) applies to India-origin goods.",
+    "• Labeling must be in French or Arabic for retail distribution.",
+    "• Wooden pallets must comply with ISPM 15 (heat-treated and stamped).",
+    "• CORRECTION: The PEM 'revised rules' origin requirement applies to EU/Pan-Euro-Med partner trade only (Morocco-EU, EFTA, Turkey). India is not a PEM Convention party, so this wording does NOT apply to your shipments — use a standard Certificate of Origin instead."
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "BreezyPro": {
+    "legal_name": "BreezyPro Logistics LLP",
+    "brand": "BREEZYPRO LOGISTICS LLP / ARKEX",
+    "address": "Export Division, 2nd Floor, Industrial Estate, Thiruchengode, Tamil Nadu, India - 637211",
+    "bangalore_address": "No 6, AMBARA, 3rd Main Road, BSV Reddy Layout, Ramamurthy Nagar, Bangalore 560016, India",
+    "email": "operations@breezypro.com",
+    "phone": "+91 8296985851 / 9902771364",
+    "website": "www.breezypro.in",
+    "iec": "3219045678",
+    "gstin": "TO_BE_FILLED",
+    "pan": "TO_BE_FILLED",
+    "bank": {
+      "name": "HDFC Bank Ltd, Thiruchengode Branch",
+      "account_no": "50200084931024",
+      "ifsc": "HDFC0001842",
+      "swift": "HDFCINBBXXX"
+    },
+    "signatory_default": "Authorized Signatory"
+  },
+  "ArkEx": {
+    "legal_name": "ArkEx Freighttech Pvt Ltd",
+    "brand": "ARKEX FREIGHTTECH PVT LTD",
+    "address": "#6, 'AMBARA', 3rd Main Road, B.S.V. Reddy Layout, Ramamurthy Nagar, Bengaluru 560 016, India",
+    "email": "arkexfreightech@gmail.com",
+    "phone": "+91 8296985851",
+    "website": "www.breezypro.in",
+    "iec": "TO_BE_FILLED",
+    "gstin": "TO_BE_FILLED",
+    "pan": "TO_BE_FILLED",
+    "bank": {
+      "name": "State Bank of India, Dooravani Nagar Branch, Bengaluru 560 016",
+      "account_no": "45082755407",
+      "ifsc": "SBIN0001438",
+      "swift": "SBININBB"
+    },
+    "signatory_default": "Documentation / Customer Care"
+  }
+}

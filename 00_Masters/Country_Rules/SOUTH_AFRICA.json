@@ -1,0 +1,196 @@
+{
+  "country": "SOUTH AFRICA",
+  "region": "Southern Africa",
+  "main_ports": "Durban / Cape Town / Port Elizabeth",
+  "documentation_complexity": "LOW",
+  "official_languages": "English",
+  "key_risks": "DA terms = high credit risk; verify ECGC cover; SARS customs code required; abnormal load permit for 25MT; Incoterm ambiguity risk",
+  "recommended_payment_terms": "LC at sight or DP recommended. Avoid DA 180 days unless ECGC cover exists and buyer relationship is strong.",
+  "phases": {
+    "A_PRE_SHIPMENT": [
+      {
+        "num": 1,
+        "document": "IEC Certificate (DGFT)",
+        "status": "☐ Pending",
+        "critical_notes": "Lifetime validity; linked to PAN",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 2,
+        "document": "GST Registration + LUT",
+        "status": "☐ Pending",
+        "critical_notes": "File LUT for zero-rated export without IGST payment",
+        "responsible": "Finance"
+      },
+      {
+        "num": 3,
+        "document": "AD Code (Bank)",
+        "status": "☐ Pending",
+        "critical_notes": "Registered at port of shipment; linked to ICEGATE",
+        "responsible": "Finance"
+      },
+      {
+        "num": 4,
+        "document": "Pre-Shipment Invoice",
+        "status": "☐ Pending",
+        "critical_notes": "Date = factory dispatch date; match PO exactly",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 5,
+        "document": "Packing List",
+        "status": "☐ Pending",
+        "critical_notes": "Match invoice quantities, weights, dimensions exactly",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 6,
+        "document": "Certificate of Origin",
+        "status": "☐ Pending",
+        "critical_notes": "From Indian Chamber of Commerce",
+        "responsible": "Documentation"
+      }
+    ],
+    "B_SHIPMENT": [
+      {
+        "num": 1,
+        "document": "Shipping Bill (ICEGATE)",
+        "status": "☐ Pending",
+        "critical_notes": "Filed by CHA; HS code must match invoice exactly; FOB value declared",
+        "responsible": "CHA"
+      },
+      {
+        "num": 2,
+        "document": "Customs Examination",
+        "status": "☐ Pending",
+        "critical_notes": "Physical inspection ~10% probability",
+        "responsible": "CHA/Exporter"
+      },
+      {
+        "num": 3,
+        "document": "Let Export Order",
+        "status": "☐ Pending",
+        "critical_notes": "Customs NOC to ship",
+        "responsible": "CHA"
+      },
+      {
+        "num": 4,
+        "document": "VGM Declaration",
+        "status": "☐ Pending",
+        "critical_notes": "Verified Gross Mass; mandatory under IMO SOLAS",
+        "responsible": "Shipping"
+      },
+      {
+        "num": 5,
+        "document": "Bill of Lading (Clean On Board)",
+        "status": "☐ Pending",
+        "critical_notes": "3 originals; must say 'shipped on board' not 'received for shipment'",
+        "responsible": "Shipping"
+      },
+      {
+        "num": 6,
+        "document": "Freight Payment Certificate",
+        "status": "☐ Pending",
+        "critical_notes": "From shipping line; needed for FOB calculation and duty drawback",
+        "responsible": "Shipping"
+      }
+    ],
+    "C_POST_SHIPMENT": [
+      {
+        "num": 1,
+        "document": "Commercial Invoice",
+        "status": "☐ Pending",
+        "critical_notes": "Date = B/L date (NOT factory dispatch). Match PO exactly. Do NOT mention shipping bill numbers, RoDTEP, duty drawback, commission, or incentive schemes.",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 2,
+        "document": "Packing List",
+        "status": "☐ Pending",
+        "critical_notes": "Physical details; match commercial invoice exactly",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 3,
+        "document": "Bill of Lading (3 Originals)",
+        "status": "☐ Pending",
+        "critical_notes": "Clean On Board; no adverse remarks; discharge port Durban/Cape Town",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 4,
+        "document": "Certificate of Origin",
+        "status": "☐ Pending",
+        "critical_notes": "Required for SARS clearance",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 5,
+        "document": "Marine Insurance Certificate",
+        "status": "☐ Pending",
+        "critical_notes": "If CIF terms; 110% of CIF value; verify $200 premium on $86,603 is adequate",
+        "responsible": "Finance"
+      },
+      {
+        "num": 6,
+        "document": "Shipment Advice",
+        "status": "☐ Pending",
+        "critical_notes": "Email to buyer with vessel, B/L no., ETD, ETA, container/MAFI details",
+        "responsible": "Marketing"
+      },
+      {
+        "num": 7,
+        "document": "e-BRC (Bank Realization)",
+        "status": "☐ Pending",
+        "critical_notes": "After payment received; required for RoDTEP/drawback claims",
+        "responsible": "Finance"
+      }
+    ],
+    "D_BUYER_SIDE": [
+      {
+        "num": 1,
+        "document": "SARS Customs Code",
+        "status": "☐ Verify",
+        "critical_notes": "MANDATORY: Buyer must have valid customs code (e.g., CU25857322)",
+        "responsible": "BUYER — VERIFY"
+      },
+      {
+        "num": 2,
+        "document": "Import Permit",
+        "status": "☐ Verify",
+        "critical_notes": "Generally not required for new machinery; verify if borehole rigs need specific permit",
+        "responsible": "BUYER — VERIFY"
+      },
+      {
+        "num": 3,
+        "document": "SABS/NRCS Registration",
+        "status": "☐ Verify",
+        "critical_notes": "If rig has a built-in air compressor (common on DTH/rotary rigs), the compressor motor typically falls under HS 8414.80 and needs an NRCS Letter of Authority (LoA). As of 2026, SARS/NRCS systems are digitally linked — a shipment with no matching LoA on file for its HS code is automatically flagged for a physical stop at customs. Confirm LoA status BEFORE shipping, not after arrival.",
+        "responsible": "BUYER — VERIFY"
+      },
+      {
+        "num": 4,
+        "document": "Road Permit (Abnormal Load)",
+        "status": "☐ Verify",
+        "critical_notes": "For 25 MT transport from Durban to inland (Midrand/Johannesburg). Abnormal load permit required.",
+        "responsible": "BUYER"
+      },
+      {
+        "num": 5,
+        "document": "Customs Broker Appointment",
+        "status": "☐ Verify",
+        "critical_notes": "Licensed agent handles Durban/Cape Town clearance",
+        "responsible": "BUYER"
+      }
+    ]
+  },
+  "special_notes": [
+    "• CRITICAL: Your current invoice shows 'CIF Durban' but 'Final Destination: Johannesburg'. This is an INCOTERM AMBIGUITY. If price includes transport to Johannesburg, use CIP Johannesburg or DAP Midrand instead.",
+    "• CRITICAL: Payment term 'Against Delivery 180 Days' (DA) is HIGH RISK. Under DA, buyer gets B/L (title) immediately without paying. Verify ECGC cover exists.",
+    "• Insurance of $200 on $86,603 shipment seems LOW. Verify coverage amount and ICC clause (should be A, not C).",
+    "• Abnormal load permit required for 25 MT road transport from Durban to Midrand. Buyer must arrange.",
+    "• If buyer is using rig for mining, verify if mining equipment import incentives apply.",
+    "• South Africa has strict biosecurity rules. Wooden packaging must be ISPM 15 compliant.",
+    "• 2026 UPDATE: SARS and NRCS databases are now digitally linked. If your rig's air compressor (HS 8414.80) has no NRCS Letter of Authority on file, customs will auto-flag the container for physical inspection — this can add significant delay. Also confirm whether Pressure Equipment Regulations (SANS 347) apply to the compressor vessel."
+  ]
+}

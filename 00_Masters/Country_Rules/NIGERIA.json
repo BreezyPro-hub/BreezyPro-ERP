@@ -1,0 +1,238 @@
+{
+  "country": "NIGERIA",
+  "region": "West Africa",
+  "main_ports": "Lagos / Apapa / Tin Can Island",
+  "documentation_complexity": "HIGH",
+  "official_languages": "English",
+  "key_risks": "SONCAP mandatory; no cert = cargo detention/destruction; Form M must be opened BEFORE shipping; DA terms extremely risky without ECGC",
+  "recommended_payment_terms": "Advance Payment or Confirmed Irrevocable LC only. Avoid DA/DP unless ECGC cover exists.",
+  "phases": {
+    "A_PRE_SHIPMENT": [
+      {
+        "num": 1,
+        "document": "IEC Certificate (DGFT)",
+        "status": "☐ Pending",
+        "critical_notes": "Lifetime validity; linked to PAN",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 2,
+        "document": "GST Registration + LUT",
+        "status": "☐ Pending",
+        "critical_notes": "File LUT for zero-rated export without IGST payment",
+        "responsible": "Finance"
+      },
+      {
+        "num": 3,
+        "document": "AD Code (Bank)",
+        "status": "☐ Pending",
+        "critical_notes": "Registered at port of shipment; linked to ICEGATE",
+        "responsible": "Finance"
+      },
+      {
+        "num": 4,
+        "document": "Pre-Shipment Invoice",
+        "status": "☐ Pending",
+        "critical_notes": "Date = factory dispatch date; match PO exactly; do NOT mention incentives",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 5,
+        "document": "Packing List",
+        "status": "☐ Pending",
+        "critical_notes": "Match invoice quantities, weights, dimensions exactly",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 6,
+        "document": "Domestic Purchase Invoices",
+        "status": "☐ Pending",
+        "critical_notes": "4 suppliers GST invoices for RoDTEP/Duty Drawback proof",
+        "responsible": "Finance"
+      },
+      {
+        "num": 7,
+        "document": "Certificate of Origin",
+        "status": "☐ Pending",
+        "critical_notes": "From Indian Chamber of Commerce or Export Inspection Agency",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 8,
+        "document": "Product Certificate (PC)",
+        "status": "☐ Pending",
+        "critical_notes": "SONCAP Route B/C; 1-year validity; obtained BEFORE Form M",
+        "responsible": "Documentation/IAF"
+      },
+      {
+        "num": 9,
+        "document": "SONCAP Certificate (SC)",
+        "status": "☐ Pending",
+        "critical_notes": "Per-shipment; obtained after PC; mandatory for customs clearance",
+        "responsible": "Documentation/IAF"
+      }
+    ],
+    "B_SHIPMENT": [
+      {
+        "num": 1,
+        "document": "Shipping Bill (ICEGATE)",
+        "status": "☐ Pending",
+        "critical_notes": "Filed by CHA; HS code must match invoice exactly; FOB value declared",
+        "responsible": "CHA"
+      },
+      {
+        "num": 2,
+        "document": "Customs Examination",
+        "status": "☐ Pending",
+        "critical_notes": "Physical inspection ~10% probability; be present if red channel",
+        "responsible": "CHA/Exporter"
+      },
+      {
+        "num": 3,
+        "document": "Let Export Order",
+        "status": "☐ Pending",
+        "critical_notes": "Customs NOC to ship; verify shipping bill number and date",
+        "responsible": "CHA"
+      },
+      {
+        "num": 4,
+        "document": "VGM Declaration",
+        "status": "☐ Pending",
+        "critical_notes": "Verified Gross Mass; mandatory under IMO SOLAS; 25,000 kg declared",
+        "responsible": "Shipping"
+      },
+      {
+        "num": 5,
+        "document": "Bill of Lading (Clean On Board)",
+        "status": "☐ Pending",
+        "critical_notes": "3 originals from shipping line; must say 'shipped on board' not 'received for shipment'",
+        "responsible": "Shipping"
+      },
+      {
+        "num": 6,
+        "document": "Freight Payment Certificate",
+        "status": "☐ Pending",
+        "critical_notes": "From shipping line; needed for FOB calculation and duty drawback",
+        "responsible": "Shipping"
+      }
+    ],
+    "C_POST_SHIPMENT": [
+      {
+        "num": 1,
+        "document": "Commercial Invoice",
+        "status": "☐ Pending",
+        "critical_notes": "Date = B/L date (NOT factory dispatch); match PO/LC exactly; NO shipping bill numbers, NO commission, NO incentive mentions",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 2,
+        "document": "Packing List",
+        "status": "☐ Pending",
+        "critical_notes": "Physical details; match commercial invoice exactly",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 3,
+        "document": "Bill of Lading (3 Originals)",
+        "status": "☐ Pending",
+        "critical_notes": "Clean On Board; no adverse remarks; banks reject clause B/L",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 4,
+        "document": "Certificate of Origin",
+        "status": "☐ Pending",
+        "critical_notes": "Duplicate; required for customs clearance",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 5,
+        "document": "SONCAP Certificate (SC)",
+        "status": "☐ Pending",
+        "critical_notes": "Original; per-shipment; mandatory for customs",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 6,
+        "document": "Bill of Exchange",
+        "status": "☐ Pending",
+        "critical_notes": "Drawn at sight or usance as per LC/DA terms; attached to collection order",
+        "responsible": "Finance"
+      },
+      {
+        "num": 7,
+        "document": "DA/DP Collection Order",
+        "status": "☐ Pending",
+        "critical_notes": "Instructions to bank: release docs against acceptance (DA) or payment (DP)",
+        "responsible": "Finance"
+      },
+      {
+        "num": 8,
+        "document": "Marine Insurance Certificate",
+        "status": "☐ Pending",
+        "critical_notes": "If CIF/CIP terms; 110% of CIF value; ICC (A) clauses",
+        "responsible": "Finance"
+      },
+      {
+        "num": 9,
+        "document": "Shipment Advice",
+        "status": "☐ Pending",
+        "critical_notes": "Email to buyer with vessel, B/L no., ETD, ETA, container/MAFI details",
+        "responsible": "Marketing"
+      },
+      {
+        "num": 10,
+        "document": "e-BRC (Bank Realization)",
+        "status": "☐ Pending",
+        "critical_notes": "After payment received; required for RoDTEP/drawback claims",
+        "responsible": "Finance"
+      }
+    ],
+    "D_BUYER_SIDE": [
+      {
+        "num": 1,
+        "document": "Form M",
+        "status": "☐ Verify",
+        "critical_notes": "MANDATORY: Importer opens via CBN trade portal BEFORE shipment; 720 days validity for plant/machinery",
+        "responsible": "BUYER — VERIFY BEFORE SHIPPING"
+      },
+      {
+        "num": 2,
+        "document": "PAAR (Pre-Arrival Assessment)",
+        "status": "☐ Verify",
+        "critical_notes": "MANDATORY: Importer activates SC on trade portal; electronic; required for customs clearance",
+        "responsible": "BUYER — VERIFY"
+      },
+      {
+        "num": 3,
+        "document": "TIN (Tax ID)",
+        "status": "☐ Verify",
+        "critical_notes": "MANDATORY: Importer must have valid TIN registered on SONCAP portal",
+        "responsible": "BUYER — VERIFY"
+      },
+      {
+        "num": 4,
+        "document": "Import Permit (if applicable)",
+        "status": "☐ Verify",
+        "critical_notes": "If buyer is bonafide manufacturer importing for own use, may use Import Permit route instead of full SONCAP",
+        "responsible": "BUYER — VERIFY"
+      },
+      {
+        "num": 5,
+        "document": "Customs Broker Appointment",
+        "status": "☐ Verify",
+        "critical_notes": "Nigerian CHA files Bill of Entry; ensure buyer has reliable agent",
+        "responsible": "BUYER"
+      }
+    ]
+  },
+  "special_notes": [
+    "• Form M MUST be opened BEFORE vessel sails. Without it, cargo cannot clear Nigerian customs.",
+    "• SONCAP Product Certificate (PC) is required to open Form M. Plan 2-4 weeks for PC issuance.",
+    "• SONCAP Certificate (SC) is per-shipment. Default penalty: 20% of CIF or NGN 2 million, whichever is higher.",
+    "• Do NOT accept DA terms without ECGC cover. Under DA, buyer gets B/L (title) immediately without paying.",
+    "• Commercial Invoice must NOT mention: shipping bill number, RoDTEP, duty drawback, commission, or any Indian incentive scheme.",
+    "• Description on all documents must match LC/PO exactly. 'Pieces' vs 'PCS' discrepancy can block payment.",
+    "• If buyer uses Import Permit route (bonafide manufacturer), they are exempt from offshore SONCAP certification."
+  ]
+}

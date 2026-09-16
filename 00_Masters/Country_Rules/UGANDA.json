@@ -1,0 +1,216 @@
+{
+  "country": "UGANDA",
+  "region": "East Africa",
+  "main_ports": "Kampala (inland via Mombasa/Dar)",
+  "documentation_complexity": "MEDIUM",
+  "official_languages": "English",
+  "key_risks": "Landlocked — all imports transit via Kenya or Tanzania; PVoC required; IDF mandatory; URA ASYCUDA World system",
+  "recommended_payment_terms": "LC at sight or DP recommended. DA acceptable with ECGC cover.",
+  "phases": {
+    "A_PRE_SHIPMENT": [
+      {
+        "num": 1,
+        "document": "IEC Certificate (DGFT)",
+        "status": "☐ Pending",
+        "critical_notes": "Lifetime validity; linked to PAN",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 2,
+        "document": "GST Registration + LUT",
+        "status": "☐ Pending",
+        "critical_notes": "File LUT for zero-rated export without IGST payment",
+        "responsible": "Finance"
+      },
+      {
+        "num": 3,
+        "document": "AD Code (Bank)",
+        "status": "☐ Pending",
+        "critical_notes": "Registered at port of shipment; linked to ICEGATE",
+        "responsible": "Finance"
+      },
+      {
+        "num": 4,
+        "document": "Pre-Shipment Invoice",
+        "status": "☐ Pending",
+        "critical_notes": "Date = factory dispatch date; match PO exactly",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 5,
+        "document": "Packing List",
+        "status": "☐ Pending",
+        "critical_notes": "Match invoice quantities, weights, dimensions exactly",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 6,
+        "document": "Certificate of Origin",
+        "status": "☐ Pending",
+        "critical_notes": "From Indian Chamber of Commerce; for COMESA/EAC preferences",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 7,
+        "document": "PVoC Certificate (UNBS)",
+        "status": "☐ Pending",
+        "critical_notes": "Required for regulated products. Issued by COTECNA, SGS, etc.",
+        "responsible": "Documentation/IAF"
+      },
+      {
+        "num": 8,
+        "document": "Transit Documentation",
+        "status": "☐ Pending",
+        "critical_notes": "For EAC corridor movement from Mombasa/Dar to Kampala",
+        "responsible": "Forwarder"
+      }
+    ],
+    "B_SHIPMENT": [
+      {
+        "num": 1,
+        "document": "Shipping Bill (ICEGATE)",
+        "status": "☐ Pending",
+        "critical_notes": "Filed by CHA at Indian port; HS code must match invoice exactly",
+        "responsible": "CHA"
+      },
+      {
+        "num": 2,
+        "document": "Customs Examination",
+        "status": "☐ Pending",
+        "critical_notes": "Physical inspection ~10% probability at Indian port",
+        "responsible": "CHA/Exporter"
+      },
+      {
+        "num": 3,
+        "document": "Let Export Order",
+        "status": "☐ Pending",
+        "critical_notes": "Customs NOC to ship from Indian port",
+        "responsible": "CHA"
+      },
+      {
+        "num": 4,
+        "document": "VGM Declaration",
+        "status": "☐ Pending",
+        "critical_notes": "Verified Gross Mass; mandatory under IMO SOLAS",
+        "responsible": "Shipping"
+      },
+      {
+        "num": 5,
+        "document": "Bill of Lading (Clean On Board)",
+        "status": "☐ Pending",
+        "critical_notes": "3 originals; through B/L or port-to-port + inland transport docs",
+        "responsible": "Shipping"
+      },
+      {
+        "num": 6,
+        "document": "Freight Payment Certificate",
+        "status": "☐ Pending",
+        "critical_notes": "From shipping line; needed for FOB calculation",
+        "responsible": "Shipping"
+      }
+    ],
+    "C_POST_SHIPMENT": [
+      {
+        "num": 1,
+        "document": "Commercial Invoice",
+        "status": "☐ Pending",
+        "critical_notes": "Date = B/L date; detailed description, HS code, CIF value",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 2,
+        "document": "Packing List",
+        "status": "☐ Pending",
+        "critical_notes": "Physical details; match commercial invoice exactly",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 3,
+        "document": "Bill of Lading (3 Originals)",
+        "status": "☐ Pending",
+        "critical_notes": "Clean On Board; if through B/L, ensure inland leg is covered",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 4,
+        "document": "Certificate of Origin",
+        "status": "☐ Pending",
+        "critical_notes": "Required for COMESA/EAC tariff preferences",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 5,
+        "document": "PVoC Certificate",
+        "status": "☐ Pending",
+        "critical_notes": "If required by UNBS for your product category",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 6,
+        "document": "Marine Insurance Certificate",
+        "status": "☐ Pending",
+        "critical_notes": "If CIF terms; 110% of CIF value; cover should extend to Kampala",
+        "responsible": "Finance"
+      },
+      {
+        "num": 7,
+        "document": "Shipment Advice",
+        "status": "☐ Pending",
+        "critical_notes": "Email to buyer with vessel, B/L no., ETD, ETA Mombasa/Dar, transit details",
+        "responsible": "Marketing"
+      },
+      {
+        "num": 8,
+        "document": "e-BRC (Bank Realization)",
+        "status": "☐ Pending",
+        "critical_notes": "After payment received; required for RoDTEP/drawback claims",
+        "responsible": "Finance"
+      }
+    ],
+    "D_BUYER_SIDE": [
+      {
+        "num": 1,
+        "document": "Import Declaration Form (IDF)",
+        "status": "☐ Verify",
+        "critical_notes": "MANDATORY: Filed through URA ASYCUDA World system BEFORE goods arrive",
+        "responsible": "BUYER — VERIFY BEFORE SHIPPING"
+      },
+      {
+        "num": 2,
+        "document": "Import License",
+        "status": "☐ Verify",
+        "critical_notes": "May be required for certain machinery from Ministry of Trade, Industry and Cooperatives",
+        "responsible": "BUYER — VERIFY"
+      },
+      {
+        "num": 3,
+        "document": "UNBS Registration",
+        "status": "☐ Verify",
+        "critical_notes": "Buyer should verify product standards compliance with Uganda National Bureau of Standards",
+        "responsible": "BUYER"
+      },
+      {
+        "num": 4,
+        "document": "Customs Broker Appointment",
+        "status": "☐ Verify",
+        "critical_notes": "Licensed agent handles Kampala clearance and transit coordination",
+        "responsible": "BUYER"
+      },
+      {
+        "num": 5,
+        "document": "Transit Bond (if applicable)",
+        "status": "☐ Verify",
+        "critical_notes": "For goods moving through Kenya/Tanzania to Uganda",
+        "responsible": "BUYER/Forwarder"
+      }
+    ]
+  },
+  "special_notes": [
+    "• Uganda is landlocked — all imports transit through Kenya (Mombasa) or Tanzania (Dar es Salaam).",
+    "• Transit documentation is critical. Ensure your forwarder handles EAC corridor transit bonds.",
+    "• Pre-shipment inspection may be required for heavy equipment. Verify with UNBS before shipping.",
+    "• Insurance should cover warehouse-to-warehouse, including the inland transit from port to Kampala.",
+    "• URA uses ASYCUDA World — ensure all electronic declarations are filed correctly.",
+    "• Delays at Malaba or Busia border crossings (Kenya-Uganda) are common. Factor into delivery timelines."
+  ]
+}

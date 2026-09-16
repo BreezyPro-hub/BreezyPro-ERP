@@ -1,0 +1,216 @@
+{
+  "country": "IVORY COAST",
+  "region": "West Africa",
+  "main_ports": "Abidjan / San Pedro",
+  "documentation_complexity": "HIGH",
+  "official_languages": "French",
+  "key_risks": "BSC mandatory before vessel arrival; CoC mandatory since 2018; all commercial documents must be in FRENCH; GUCE system",
+  "recommended_payment_terms": "Confirmed LC at sight or DP. Avoid DA unless strong relationship + ECGC cover.",
+  "phases": {
+    "A_PRE_SHIPMENT": [
+      {
+        "num": 1,
+        "document": "IEC Certificate (DGFT)",
+        "status": "☐ Pending",
+        "critical_notes": "Lifetime validity; linked to PAN",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 2,
+        "document": "GST Registration + LUT",
+        "status": "☐ Pending",
+        "critical_notes": "File LUT for zero-rated export without IGST payment",
+        "responsible": "Finance"
+      },
+      {
+        "num": 3,
+        "document": "AD Code (Bank)",
+        "status": "☐ Pending",
+        "critical_notes": "Registered at port of shipment; linked to ICEGATE",
+        "responsible": "Finance"
+      },
+      {
+        "num": 4,
+        "document": "Pre-Shipment Invoice",
+        "status": "☐ Pending",
+        "critical_notes": "Date = factory dispatch date; match PO exactly; will be translated to French",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 5,
+        "document": "Packing List",
+        "status": "☐ Pending",
+        "critical_notes": "Match invoice quantities, weights, dimensions exactly",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 6,
+        "document": "Certificate of Origin",
+        "status": "☐ Pending",
+        "critical_notes": "From Indian Chamber of Commerce or Export Inspection Agency",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 7,
+        "document": "Certificate of Conformity (CoC)",
+        "status": "☐ Pending",
+        "critical_notes": "MANDATORY since July 2018. From Bureau Veritas, COTECNA, Intertek, or SGS. Without CoC = rejection + penalties.",
+        "responsible": "Documentation/IAF"
+      },
+      {
+        "num": 8,
+        "document": "BSC (Bordereau de Suivi)",
+        "status": "☐ Pending",
+        "critical_notes": "MANDATORY: Cargo tracking note; must be validated BEFORE vessel arrival (ideally 5 days prior). One BSC per B/L.",
+        "responsible": "Documentation/Forwarder"
+      }
+    ],
+    "B_SHIPMENT": [
+      {
+        "num": 1,
+        "document": "Shipping Bill (ICEGATE)",
+        "status": "☐ Pending",
+        "critical_notes": "Filed by CHA; HS code must match invoice exactly",
+        "responsible": "CHA"
+      },
+      {
+        "num": 2,
+        "document": "Customs Examination",
+        "status": "☐ Pending",
+        "critical_notes": "Physical inspection ~10% probability",
+        "responsible": "CHA/Exporter"
+      },
+      {
+        "num": 3,
+        "document": "Let Export Order",
+        "status": "☐ Pending",
+        "critical_notes": "Customs NOC to ship",
+        "responsible": "CHA"
+      },
+      {
+        "num": 4,
+        "document": "VGM Declaration",
+        "status": "☐ Pending",
+        "critical_notes": "Verified Gross Mass; mandatory under IMO SOLAS",
+        "responsible": "Shipping"
+      },
+      {
+        "num": 5,
+        "document": "Bill of Lading (Clean On Board)",
+        "status": "☐ Pending",
+        "critical_notes": "3 originals; BSC number MUST appear on Master B/L",
+        "responsible": "Shipping"
+      },
+      {
+        "num": 6,
+        "document": "Freight Payment Certificate",
+        "status": "☐ Pending",
+        "critical_notes": "From shipping line; needed for FOB calculation",
+        "responsible": "Shipping"
+      }
+    ],
+    "C_POST_SHIPMENT": [
+      {
+        "num": 1,
+        "document": "Commercial Invoice",
+        "status": "☐ Pending",
+        "critical_notes": "MUST BE IN FRENCH. Date = B/L date. Contains: exporter/consignee details, marks/numbers, net/gross weights, CIF value, Incoterm, detailed description.",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 2,
+        "document": "Packing List",
+        "status": "☐ Pending",
+        "critical_notes": "Strongly recommended (not legally mandatory but practically essential for inspection)",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 3,
+        "document": "Bill of Lading (3 Originals)",
+        "status": "☐ Pending",
+        "critical_notes": "Clean On Board; discharge port must be Abidjan or San Pedro",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 4,
+        "document": "Certificate of Origin",
+        "status": "☐ Pending",
+        "critical_notes": "In duplicate; required for duty determination",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 5,
+        "document": "CoC (Certificate of Conformity)",
+        "status": "☐ Pending",
+        "critical_notes": "Original; mandatory for customs clearance",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 6,
+        "document": "BSC Validation Proof",
+        "status": "☐ Pending",
+        "critical_notes": "Hard copy or electronic confirmation of BSC validation",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 7,
+        "document": "Marine Insurance Certificate",
+        "status": "☐ Pending",
+        "critical_notes": "If CIF terms; 110% of CIF value",
+        "responsible": "Finance"
+      },
+      {
+        "num": 8,
+        "document": "Shipment Advice",
+        "status": "☐ Pending",
+        "critical_notes": "Email to buyer with vessel, B/L no., ETD, ETA",
+        "responsible": "Marketing"
+      },
+      {
+        "num": 9,
+        "document": "e-BRC (Bank Realization)",
+        "status": "☐ Pending",
+        "critical_notes": "After payment received; required for RoDTEP/drawback claims",
+        "responsible": "Finance"
+      }
+    ],
+    "D_BUYER_SIDE": [
+      {
+        "num": 1,
+        "document": "Impex Code (GUCE)",
+        "status": "☐ Verify",
+        "critical_notes": "MANDATORY: Importer must have Importer/Exporter code registered in GUCE (single window)",
+        "responsible": "BUYER — VERIFY"
+      },
+      {
+        "num": 2,
+        "document": "FDI (Fiche de Declaration)",
+        "status": "☐ Verify",
+        "critical_notes": "Import Declaration Form obtained by importer from Ivorian customs via GUCE",
+        "responsible": "BUYER"
+      },
+      {
+        "num": 3,
+        "document": "Local Insurance Certificate",
+        "status": "☐ Verify",
+        "critical_notes": "Issued locally in Ivory Coast; must show matching gross weight and vessel details",
+        "responsible": "BUYER"
+      },
+      {
+        "num": 4,
+        "document": "Customs Broker Appointment",
+        "status": "☐ Verify",
+        "critical_notes": "Licensed agent handles GUCE declarations and clearance",
+        "responsible": "BUYER"
+      }
+    ]
+  },
+  "special_notes": [
+    "• ALL commercial documents must be in FRENCH. This is non-negotiable for customs clearance.",
+    "• BSC must be validated BEFORE vessel arrival. Processing time: ~1 week from submission.",
+    "• BSC number must appear on the Master Bill of Lading. Verify with forwarder before sailing.",
+    "• CoC is mandatory since July 2018. Without it, shipment will be rejected and penalties applied.",
+    "• If your rig is self-propelled and over 5 tons, check age restrictions (commercial vehicles >5 tons: max 10 years old).",
+    "• Ivory Coast has free trade agreements with India (via Asia-Pacific Trade Agreement). Verify if preferential rates apply."
+  ]
+}

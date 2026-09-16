@@ -1,0 +1,230 @@
+{
+  "country": "CAMEROON",
+  "region": "Central Africa",
+  "main_ports": "Douala / Kribi",
+  "documentation_complexity": "HIGH",
+  "official_languages": "French / English",
+  "key_risks": "BESC mandatory; SGS RVC (via e-Force DI, ~0.95% FOB) mandatory; ANOR CoC for regulated goods; bilingual country; complex customs process",
+  "recommended_payment_terms": "Confirmed LC at sight or DP. Avoid DA due to complex SGS verification chain.",
+  "phases": {
+    "A_PRE_SHIPMENT": [
+      {
+        "num": 1,
+        "document": "IEC Certificate (DGFT)",
+        "status": "☐ Pending",
+        "critical_notes": "Lifetime validity; linked to PAN",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 2,
+        "document": "GST Registration + LUT",
+        "status": "☐ Pending",
+        "critical_notes": "File LUT for zero-rated export without IGST payment",
+        "responsible": "Finance"
+      },
+      {
+        "num": 3,
+        "document": "AD Code (Bank)",
+        "status": "☐ Pending",
+        "critical_notes": "Registered at port of shipment; linked to ICEGATE",
+        "responsible": "Finance"
+      },
+      {
+        "num": 4,
+        "document": "Pre-Shipment Invoice",
+        "status": "☐ Pending",
+        "critical_notes": "Date = factory dispatch date; match PO exactly; bilingual if possible",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 5,
+        "document": "Packing List",
+        "status": "☐ Pending",
+        "critical_notes": "Match invoice quantities, weights, dimensions exactly",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 6,
+        "document": "Certificate of Origin",
+        "status": "☐ Pending",
+        "critical_notes": "From Indian Chamber of Commerce",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 7,
+        "document": "BESC / ECTN",
+        "status": "☐ Pending",
+        "critical_notes": "MANDATORY: Electronic Cargo Tracking Note from Cameroon National Shippers Council (CNSC). Must be obtained before shipment.",
+        "responsible": "Documentation/Forwarder"
+      },
+      {
+        "num": 8,
+        "document": "CoC (Certificate of Conformity)",
+        "status": "☐ Pending",
+        "critical_notes": "From ANOR (Agency of Standardization and Quality) for certain goods",
+        "responsible": "Documentation/IAF"
+      }
+    ],
+    "B_SHIPMENT": [
+      {
+        "num": 1,
+        "document": "Shipping Bill (ICEGATE)",
+        "status": "☐ Pending",
+        "critical_notes": "Filed by CHA; HS code must match invoice exactly",
+        "responsible": "CHA"
+      },
+      {
+        "num": 2,
+        "document": "Customs Examination",
+        "status": "☐ Pending",
+        "critical_notes": "Physical inspection ~10% probability",
+        "responsible": "CHA/Exporter"
+      },
+      {
+        "num": 3,
+        "document": "Let Export Order",
+        "status": "☐ Pending",
+        "critical_notes": "Customs NOC to ship",
+        "responsible": "CHA"
+      },
+      {
+        "num": 4,
+        "document": "VGM Declaration",
+        "status": "☐ Pending",
+        "critical_notes": "Verified Gross Mass; mandatory under IMO SOLAS",
+        "responsible": "Shipping"
+      },
+      {
+        "num": 5,
+        "document": "Bill of Lading (Clean On Board)",
+        "status": "☐ Pending",
+        "critical_notes": "3 originals; discharge port Douala or Kribi",
+        "responsible": "Shipping"
+      },
+      {
+        "num": 6,
+        "document": "Freight Payment Certificate",
+        "status": "☐ Pending",
+        "critical_notes": "From shipping line; needed for FOB calculation",
+        "responsible": "Shipping"
+      }
+    ],
+    "C_POST_SHIPMENT": [
+      {
+        "num": 1,
+        "document": "Commercial Invoice",
+        "status": "☐ Pending",
+        "critical_notes": "Date = B/L date. Detailed description, HS code, CIF value. French or English acceptable.",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 2,
+        "document": "Packing List",
+        "status": "☐ Pending",
+        "critical_notes": "Physical details; match commercial invoice exactly",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 3,
+        "document": "Bill of Lading (3 Originals)",
+        "status": "☐ Pending",
+        "critical_notes": "Clean On Board; required for sea freight",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 4,
+        "document": "Certificate of Origin",
+        "status": "☐ Pending",
+        "critical_notes": "Required for customs clearance",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 5,
+        "document": "BESC / ECTN Certificate",
+        "status": "☐ Pending",
+        "critical_notes": "Original; mandatory for customs clearance",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 6,
+        "document": "Import Declaration (DI) + SGS RVC (via e-Force)",
+        "status": "☐ Pending",
+        "critical_notes": "MANDATORY: Importer opens the DI on the e-Force/e-GUCE platform; SGS reviews final shipping docs and issues the RVC (Rapport sur la Valeur et Classification), fee ~0.95% FOB. This replaced the older 'AVI' terminology/process.",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 7,
+        "document": "Freight Invoice",
+        "status": "☐ Pending",
+        "critical_notes": "Required if freight not detailed on commercial invoice",
+        "responsible": "Shipping"
+      },
+      {
+        "num": 8,
+        "document": "Insurance Certificate",
+        "status": "☐ Verify",
+        "critical_notes": "Required; local insurance certificate from Cameroon",
+        "responsible": "BUYER/Finance"
+      },
+      {
+        "num": 9,
+        "document": "Marine Insurance Certificate",
+        "status": "☐ Pending",
+        "critical_notes": "If CIF terms; 110% of CIF value",
+        "responsible": "Finance"
+      },
+      {
+        "num": 10,
+        "document": "Shipment Advice",
+        "status": "☐ Pending",
+        "critical_notes": "Email to buyer with vessel, B/L no., ETD, ETA",
+        "responsible": "Marketing"
+      },
+      {
+        "num": 11,
+        "document": "e-BRC (Bank Realization)",
+        "status": "☐ Pending",
+        "critical_notes": "After payment received; required for RoDTEP/drawback claims",
+        "responsible": "Finance"
+      }
+    ],
+    "D_BUYER_SIDE": [
+      {
+        "num": 1,
+        "document": "DI + SGS RVC Process (e-Force)",
+        "status": "☐ Verify",
+        "critical_notes": "MANDATORY: Importer opens the Import Declaration (DI) on e-Force; SGS reviews and issues the RVC. Formerly called \"AVI\" — that term is outdated, current process runs through e-Force/DI + RVC.",
+        "responsible": "BUYER — VERIFY"
+      },
+      {
+        "num": 2,
+        "document": "Customs Broker Appointment",
+        "status": "☐ Verify",
+        "critical_notes": "Licensed agent handles Douala clearance through SGS verification chain",
+        "responsible": "BUYER"
+      },
+      {
+        "num": 3,
+        "document": "Import License (if applicable)",
+        "status": "☐ Verify",
+        "critical_notes": "Certain machinery may require specific licenses",
+        "responsible": "BUYER — VERIFY"
+      },
+      {
+        "num": 4,
+        "document": "Local Insurance Certificate",
+        "status": "☐ Verify",
+        "critical_notes": "Must be issued locally in Cameroon; required for SGS process",
+        "responsible": "BUYER"
+      }
+    ]
+  },
+  "special_notes": [
+    "• BESC/ECTN is mandatory for all sea freight. Must be obtained from CNSC before shipment.",
+    "• SGS handles port inspections. Verification process max 6 hours if no disputes regarding taxes or shipment details.",
+    "• Import process chain: Importer → SGS (docs & verification) → SGS Bank (payment) → SGS (confirmation) → Inspector (end-use) → Goods Released.",
+    "• Cameroon is bilingual (French and English). Documents in either language are generally acceptable.",
+    "• ANOR Certificate of Conformity may be required for certain regulated products. Verify before shipping.",
+    "• Ensure buyer has a reliable SGS contact and active e-Force/e-GUCE access to expedite the DI/RVC process upon arrival."
+  ]
+}

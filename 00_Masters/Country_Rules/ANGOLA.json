@@ -1,0 +1,210 @@
+{
+  "country": "ANGOLA",
+  "region": "Southern Africa",
+  "main_ports": "Luanda / Lobito / Namibe",
+  "documentation_complexity": "HIGH",
+  "official_languages": "Portuguese",
+  "key_risks": "CNCA/ARCCLA mandatory before sailing; D.U. import license mandatory; hard copies required; 100% freight fine risk; Portuguese labels required",
+  "recommended_payment_terms": "Confirmed LC at sight only. Avoid DA/DP due to complex documentation and currency controls.",
+  "phases": {
+    "A_PRE_SHIPMENT": [
+      {
+        "num": 1,
+        "document": "IEC Certificate (DGFT)",
+        "status": "☐ Pending",
+        "critical_notes": "Lifetime validity; linked to PAN",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 2,
+        "document": "GST Registration + LUT",
+        "status": "☐ Pending",
+        "critical_notes": "File LUT for zero-rated export without IGST payment",
+        "responsible": "Finance"
+      },
+      {
+        "num": 3,
+        "document": "AD Code (Bank)",
+        "status": "☐ Pending",
+        "critical_notes": "Registered at port of shipment; linked to ICEGATE",
+        "responsible": "Finance"
+      },
+      {
+        "num": 4,
+        "document": "Pre-Shipment Invoice",
+        "status": "☐ Pending",
+        "critical_notes": "Date = factory dispatch date; match PO exactly; must show HS codes for each item, FOB and freight separately",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 5,
+        "document": "Packing List",
+        "status": "☐ Pending",
+        "critical_notes": "Match invoice quantities, weights, dimensions exactly",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 6,
+        "document": "Certificate of Origin",
+        "status": "☐ Pending",
+        "critical_notes": "From Indian Chamber of Commerce",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 7,
+        "document": "CNCA / ARCCLA Loading Certificate",
+        "status": "☐ Pending",
+        "critical_notes": "MANDATORY: Must be obtained BEFORE vessel departs. Hard copies required at customs. Processing time: ~96 hours (4 days).",
+        "responsible": "Documentation/Forwarder"
+      }
+    ],
+    "B_SHIPMENT": [
+      {
+        "num": 1,
+        "document": "Shipping Bill (ICEGATE)",
+        "status": "☐ Pending",
+        "critical_notes": "Filed by CHA; HS code must match invoice exactly",
+        "responsible": "CHA"
+      },
+      {
+        "num": 2,
+        "document": "Customs Examination",
+        "status": "☐ Pending",
+        "critical_notes": "Physical inspection ~10% probability",
+        "responsible": "CHA/Exporter"
+      },
+      {
+        "num": 3,
+        "document": "Let Export Order",
+        "status": "☐ Pending",
+        "critical_notes": "Customs NOC to ship",
+        "responsible": "CHA"
+      },
+      {
+        "num": 4,
+        "document": "VGM Declaration",
+        "status": "☐ Pending",
+        "critical_notes": "Verified Gross Mass; mandatory under IMO SOLAS",
+        "responsible": "Shipping"
+      },
+      {
+        "num": 5,
+        "document": "Bill of Lading (Clean On Board)",
+        "status": "☐ Pending",
+        "critical_notes": "3 originals; must carry CNCA/ARCCLA reference number",
+        "responsible": "Shipping"
+      },
+      {
+        "num": 6,
+        "document": "Freight Payment Certificate",
+        "status": "☐ Pending",
+        "critical_notes": "From shipping line; needed for FOB calculation",
+        "responsible": "Shipping"
+      }
+    ],
+    "C_POST_SHIPMENT": [
+      {
+        "num": 1,
+        "document": "Commercial Invoice",
+        "status": "☐ Pending",
+        "critical_notes": "Date = B/L date. Must show HS codes for each item, FOB value and freight cost separately. All labels must be in Portuguese.",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 2,
+        "document": "Packing List",
+        "status": "☐ Pending",
+        "critical_notes": "Physical details; match commercial invoice exactly",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 3,
+        "document": "Bill of Lading (3 Originals)",
+        "status": "☐ Pending",
+        "critical_notes": "Clean On Board; discharge port Luanda/Lobito/Namibe",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 4,
+        "document": "Certificate of Origin",
+        "status": "☐ Pending",
+        "critical_notes": "Required for customs clearance",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 5,
+        "document": "CNCA / ARCCLA Certificate",
+        "status": "☐ Pending",
+        "critical_notes": "Original hard copy; mandatory for customs clearance",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 6,
+        "document": "Freight Invoice",
+        "status": "☐ Pending",
+        "critical_notes": "Required if freight not detailed on commercial invoice",
+        "responsible": "Shipping"
+      },
+      {
+        "num": 7,
+        "document": "Marine Insurance Certificate",
+        "status": "☐ Pending",
+        "critical_notes": "If CIF terms; 110% of CIF value",
+        "responsible": "Finance"
+      },
+      {
+        "num": 8,
+        "document": "Shipment Advice",
+        "status": "☐ Pending",
+        "critical_notes": "Email to buyer with vessel, B/L no., ETD, ETA",
+        "responsible": "Marketing"
+      },
+      {
+        "num": 9,
+        "document": "e-BRC (Bank Realization)",
+        "status": "☐ Pending",
+        "critical_notes": "After payment received; required for RoDTEP/drawback claims",
+        "responsible": "Finance"
+      }
+    ],
+    "D_BUYER_SIDE": [
+      {
+        "num": 1,
+        "document": "D.U. (Documento Unico)",
+        "status": "☐ Verify",
+        "critical_notes": "MANDATORY: Import license from Angolan Ministry. Importer must provide this BEFORE CNCA can be issued.",
+        "responsible": "BUYER — VERIFY BEFORE SHIPPING"
+      },
+      {
+        "num": 2,
+        "document": "Import Registration",
+        "status": "☐ Verify",
+        "critical_notes": "MANDATORY: Importer must be registered with Ministry of Industry and Trade for the product category",
+        "responsible": "BUYER — VERIFY"
+      },
+      {
+        "num": 3,
+        "document": "Customs Broker Appointment",
+        "status": "☐ Verify",
+        "critical_notes": "Only approved customs brokers can process documentation (max 2-4% CIF value)",
+        "responsible": "BUYER"
+      },
+      {
+        "num": 4,
+        "document": "TIN / Tax Registration",
+        "status": "☐ Verify",
+        "critical_notes": "Buyer must have valid tax registration",
+        "responsible": "BUYER — VERIFY"
+      }
+    ]
+  },
+  "special_notes": [
+    "• CNCA/ARCCLA MUST be obtained BEFORE vessel departs. Penalties: fines up to 100% of freight cost + government penalties.",
+    "• Hard copies of CNCA documentation are REQUIRED for customs clearance. Electronic copies alone are not sufficient.",
+    "• All goods exported to Angola must carry labels written in Portuguese.",
+    "• Heavy vehicles (trucks, buses for 10+ passengers) cannot exceed 8 years old. Verify if this applies to your rig mounting.",
+    "• Only customs brokers approved by the Angolan government can process customs documentation.",
+    "• Processing time for CNCA is approximately 96 hours (4 days). Plan accordingly.",
+    "• Portuguese is the official language. Consider translating key documents."
+  ]
+}

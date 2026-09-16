@@ -1,0 +1,209 @@
+{
+  "country": "GHANA",
+  "region": "West Africa",
+  "main_ports": "Tema / Takoradi",
+  "documentation_complexity": "MEDIUM",
+  "official_languages": "English",
+  "key_risks": "Destination Inspection System (DIS); new heavy equipment import controls from 2025; verify if borehole rig needs import permit",
+  "recommended_payment_terms": "LC at sight or DP recommended. DA acceptable only with ECGC cover and established buyer relationship.",
+  "phases": {
+    "A_PRE_SHIPMENT": [
+      {
+        "num": 1,
+        "document": "IEC Certificate (DGFT)",
+        "status": "☐ Pending",
+        "critical_notes": "Lifetime validity; linked to PAN",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 2,
+        "document": "GST Registration + LUT",
+        "status": "☐ Pending",
+        "critical_notes": "File LUT for zero-rated export without IGST payment",
+        "responsible": "Finance"
+      },
+      {
+        "num": 3,
+        "document": "AD Code (Bank)",
+        "status": "☐ Pending",
+        "critical_notes": "Registered at port of shipment; linked to ICEGATE",
+        "responsible": "Finance"
+      },
+      {
+        "num": 4,
+        "document": "Pre-Shipment Invoice",
+        "status": "☐ Pending",
+        "critical_notes": "Date = factory dispatch date; match PO exactly",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 5,
+        "document": "Packing List",
+        "status": "☐ Pending",
+        "critical_notes": "Match invoice quantities, weights, dimensions exactly",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 6,
+        "document": "Certificate of Origin",
+        "status": "☐ Pending",
+        "critical_notes": "From Indian Chamber of Commerce; required for customs clearance",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 7,
+        "document": "Combined Cert of Value & Invoice (C/V)",
+        "status": "☐ Pending",
+        "critical_notes": "MANDATORY: Use Form 166 or Form 61; completed in triplicate; signed + witnessed",
+        "responsible": "Documentation"
+      }
+    ],
+    "B_SHIPMENT": [
+      {
+        "num": 1,
+        "document": "Shipping Bill (ICEGATE)",
+        "status": "☐ Pending",
+        "critical_notes": "Filed by CHA; HS code must match invoice exactly",
+        "responsible": "CHA"
+      },
+      {
+        "num": 2,
+        "document": "Customs Examination",
+        "status": "☐ Pending",
+        "critical_notes": "DIS: inspection at destination, not pre-shipment; ~10% physical check in India",
+        "responsible": "CHA/Exporter"
+      },
+      {
+        "num": 3,
+        "document": "Let Export Order",
+        "status": "☐ Pending",
+        "critical_notes": "Customs NOC to ship; verify shipping bill number and date",
+        "responsible": "CHA"
+      },
+      {
+        "num": 4,
+        "document": "VGM Declaration",
+        "status": "☐ Pending",
+        "critical_notes": "Verified Gross Mass; mandatory under IMO SOLAS",
+        "responsible": "Shipping"
+      },
+      {
+        "num": 5,
+        "document": "Bill of Lading (Clean On Board)",
+        "status": "☐ Pending",
+        "critical_notes": "3 originals; metric AND imperial weights required",
+        "responsible": "Shipping"
+      },
+      {
+        "num": 6,
+        "document": "Freight Payment Certificate",
+        "status": "☐ Pending",
+        "critical_notes": "From shipping line; needed for FOB calculation and duty drawback",
+        "responsible": "Shipping"
+      },
+      {
+        "num": 7,
+        "document": "Freight Account (Original)",
+        "status": "☐ Pending",
+        "critical_notes": "Receipted by shipping line; must accompany bank documents",
+        "responsible": "Shipping"
+      }
+    ],
+    "C_POST_SHIPMENT": [
+      {
+        "num": 1,
+        "document": "Commercial Invoice",
+        "status": "☐ Pending",
+        "critical_notes": "Date = B/L date; match PO exactly; 3 copies originally signed",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 2,
+        "document": "Packing List",
+        "status": "☐ Pending",
+        "critical_notes": "2 copies; marks, weights, dimensions, content details",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 3,
+        "document": "Bill of Lading (3 Originals)",
+        "status": "☐ Pending",
+        "critical_notes": "Clean On Board; through B/L to inland points NOT acceptable",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 4,
+        "document": "Certificate of Origin",
+        "status": "☐ Pending",
+        "critical_notes": "Required for customs clearance",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 5,
+        "document": "C/V Form 166/61",
+        "status": "☐ Pending",
+        "critical_notes": "MANDATORY: Combined Certificate of Value and Invoice",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 6,
+        "document": "Marine Insurance Certificate",
+        "status": "☐ Pending",
+        "critical_notes": "If CIF terms; buyer arranges if CFR/FOB",
+        "responsible": "Finance"
+      },
+      {
+        "num": 7,
+        "document": "Shipment Advice",
+        "status": "☐ Pending",
+        "critical_notes": "Email to buyer with vessel, B/L no., ETD, ETA, container details",
+        "responsible": "Marketing"
+      },
+      {
+        "num": 8,
+        "document": "e-BRC (Bank Realization)",
+        "status": "☐ Pending",
+        "critical_notes": "After payment received; required for RoDTEP/drawback claims",
+        "responsible": "Finance"
+      }
+    ],
+    "D_BUYER_SIDE": [
+      {
+        "num": 1,
+        "document": "Import Permit (Heavy Equipment)",
+        "status": "☐ Verify",
+        "critical_notes": "CRITICAL: Since 2025, Ghana strengthened controls over excavators/heavy machinery. Verify if borehole rig requires import permit BEFORE shipping.",
+        "responsible": "BUYER — VERIFY BEFORE SHIPPING"
+      },
+      {
+        "num": 2,
+        "document": "TIN / Tax Registration",
+        "status": "☐ Verify",
+        "critical_notes": "Buyer must have valid TIN and be registered with Registrar General's Department",
+        "responsible": "BUYER — VERIFY"
+      },
+      {
+        "num": 3,
+        "document": "Destination Inspection Fee",
+        "status": "☐ Verify",
+        "critical_notes": "Up to 1% of total dutiable CIF value; paid at destination",
+        "responsible": "BUYER"
+      },
+      {
+        "num": 4,
+        "document": "Customs Broker Appointment",
+        "status": "☐ Verify",
+        "critical_notes": "Licensed CHA in Ghana handles clearance at Tema",
+        "responsible": "BUYER"
+      }
+    ]
+  },
+  "special_notes": [
+    "• Pre-shipment inspection is NO LONGER required in Ghana. Replaced by Destination Inspection System (DIS).",
+    "• Combined Certificate of Value & Invoice (C/V) is MANDATORY for ALL goods. Do not skip this.",
+    "• Verify if your specific borehole rig model requires an import permit under 2025 heavy equipment controls before booking freight.",
+    "• Through Bill of Lading to inland points is NOT acceptable. Use port-to-port B/L only.",
+    "• All weights must be shown in BOTH metric and imperial units on the B/L.",
+    "• Second-hand/used machinery requires import licenses + mandatory inspection."
+  ]
+}

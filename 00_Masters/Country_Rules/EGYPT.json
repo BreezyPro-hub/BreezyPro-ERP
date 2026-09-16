@@ -1,0 +1,202 @@
+{
+  "country": "EGYPT",
+  "region": "North Africa",
+  "main_ports": "Alexandria / Port Said / Damietta",
+  "documentation_complexity": "HIGH",
+  "official_languages": "Arabic / English",
+  "key_risks": "ACID mandatory 48hrs before departure; no ACID = immediate hold + $50-100/day demurrage; GOEIC registration possible; 14% VAT",
+  "recommended_payment_terms": "Confirmed LC at sight only. Avoid DA due to strict currency controls and documentation complexity.",
+  "phases": {
+    "A_PRE_SHIPMENT": [
+      {
+        "num": 1,
+        "document": "IEC Certificate (DGFT)",
+        "status": "☐ Pending",
+        "critical_notes": "Lifetime validity; linked to PAN",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 2,
+        "document": "GST Registration + LUT",
+        "status": "☐ Pending",
+        "critical_notes": "File LUT for zero-rated export without IGST payment",
+        "responsible": "Finance"
+      },
+      {
+        "num": 3,
+        "document": "AD Code (Bank)",
+        "status": "☐ Pending",
+        "critical_notes": "Registered at port of shipment; linked to ICEGATE",
+        "responsible": "Finance"
+      },
+      {
+        "num": 4,
+        "document": "Pre-Shipment Invoice",
+        "status": "☐ Pending",
+        "critical_notes": "Date = factory dispatch date; match PO exactly; must show 12-digit HS code",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 5,
+        "document": "Packing List",
+        "status": "☐ Pending",
+        "critical_notes": "Match invoice quantities, weights, dimensions exactly",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 6,
+        "document": "Certificate of Origin",
+        "status": "☐ Pending",
+        "critical_notes": "From Indian Chamber of Commerce",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 7,
+        "document": "ACID Registration (CargoX)",
+        "status": "☐ Pending",
+        "critical_notes": "MANDATORY: Exporter must register on CargoX platform. ACID number (19-digit) must be obtained at least 48 hours before departure via Nafeza platform.",
+        "responsible": "Documentation/Forwarder"
+      }
+    ],
+    "B_SHIPMENT": [
+      {
+        "num": 1,
+        "document": "Shipping Bill (ICEGATE)",
+        "status": "☐ Pending",
+        "critical_notes": "Filed by CHA; HS code must match invoice exactly",
+        "responsible": "CHA"
+      },
+      {
+        "num": 2,
+        "document": "Customs Examination",
+        "status": "☐ Pending",
+        "critical_notes": "Physical inspection ~10% probability",
+        "responsible": "CHA/Exporter"
+      },
+      {
+        "num": 3,
+        "document": "Let Export Order",
+        "status": "☐ Pending",
+        "critical_notes": "Customs NOC to ship",
+        "responsible": "CHA"
+      },
+      {
+        "num": 4,
+        "document": "VGM Declaration",
+        "status": "☐ Pending",
+        "critical_notes": "Verified Gross Mass; mandatory under IMO SOLAS",
+        "responsible": "Shipping"
+      },
+      {
+        "num": 5,
+        "document": "Bill of Lading (Clean On Board)",
+        "status": "☐ Pending",
+        "critical_notes": "3 originals; MUST carry ACID number",
+        "responsible": "Shipping"
+      },
+      {
+        "num": 6,
+        "document": "Freight Payment Certificate",
+        "status": "☐ Pending",
+        "critical_notes": "From shipping line; needed for FOB calculation",
+        "responsible": "Shipping"
+      }
+    ],
+    "C_POST_SHIPMENT": [
+      {
+        "num": 1,
+        "document": "Commercial Invoice",
+        "status": "☐ Pending",
+        "critical_notes": "Date = B/L date. Must include: CIF value, detailed description, 12-digit HS code, country of origin, and ACID number.",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 2,
+        "document": "Packing List",
+        "status": "☐ Pending",
+        "critical_notes": "Physical details; match commercial invoice exactly",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 3,
+        "document": "Bill of Lading (3 Originals)",
+        "status": "☐ Pending",
+        "critical_notes": "Clean On Board; ACID number must appear on B/L",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 4,
+        "document": "Certificate of Origin",
+        "status": "☐ Pending",
+        "critical_notes": "Required for customs clearance",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 5,
+        "document": "GOEIC Registration (if applicable)",
+        "status": "☐ Pending",
+        "critical_notes": "General Organization for Export and Import Control. Verify if drilling rigs require registration.",
+        "responsible": "Documentation"
+      },
+      {
+        "num": 6,
+        "document": "Marine Insurance Certificate",
+        "status": "☐ Pending",
+        "critical_notes": "If CIF terms; 110% of CIF value",
+        "responsible": "Finance"
+      },
+      {
+        "num": 7,
+        "document": "Shipment Advice",
+        "status": "☐ Pending",
+        "critical_notes": "Email to buyer with vessel, B/L no., ETD, ETA",
+        "responsible": "Marketing"
+      },
+      {
+        "num": 8,
+        "document": "e-BRC (Bank Realization)",
+        "status": "☐ Pending",
+        "critical_notes": "After payment received; required for RoDTEP/drawback claims",
+        "responsible": "Finance"
+      }
+    ],
+    "D_BUYER_SIDE": [
+      {
+        "num": 1,
+        "document": "ACID Number Activation",
+        "status": "☐ Verify",
+        "critical_notes": "MANDATORY: Importer activates ACID on Nafeza platform. Without ACID = immediate customs hold.",
+        "responsible": "BUYER — VERIFY BEFORE SHIPPING"
+      },
+      {
+        "num": 2,
+        "document": "Customs Channel Assignment",
+        "status": "☐ Verify",
+        "critical_notes": "Green (fast), Yellow (doc review), Red (physical inspection). Determined by doc quality.",
+        "responsible": "BUYER/Egyptian Customs"
+      },
+      {
+        "num": 3,
+        "document": "VAT Payment",
+        "status": "☐ Verify",
+        "critical_notes": "14% on CIF + duty",
+        "responsible": "BUYER"
+      },
+      {
+        "num": 4,
+        "document": "Customs Broker Appointment",
+        "status": "☐ Verify",
+        "critical_notes": "Licensed agent handles Alexandria/Port Said clearance",
+        "responsible": "BUYER"
+      }
+    ]
+  },
+  "special_notes": [
+    "• ACID number MUST be registered at least 48 hours before departure. Without it, shipment faces IMMEDIATE customs hold.",
+    "• Demurrage charges accumulate at $50 to $100 per container per day without valid ACID.",
+    "• GOEIC product registration may be required for certain machinery categories. Verify before shipping.",
+    "• Quality of pre-submitted documentation determines customs channel: Green = fast release, Yellow = doc review, Red = physical inspection.",
+    "• Arabic is official language; English widely used in trade. Arabic translations may be required for certain documents.",
+    "• Ensure buyer has reliable customs broker in Alexandria/Port Said to handle Nafeza system."
+  ]
+}
