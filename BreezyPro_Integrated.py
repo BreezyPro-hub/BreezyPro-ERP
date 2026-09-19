@@ -12,7 +12,13 @@ ERP_ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ERP_ROOT / "src"))
 from folder_manager import create_job_folders, list_jobs, get_job_root
 from country_rules import list_countries, get_country, get_phase_documents
-from document_service import create_job_and_docs, build_payload
+from document_service import create_job_and_docs, build_payload, generate_optional_document
+from checklist_service import (
+    build_checklist_view,
+    update_item_status,
+    bulk_set_phase_status,
+    STATUS_OPTIONS,
+)
 
 import streamlit as st
 import streamlit.components.v1 as components
@@ -27,6 +33,108 @@ except ImportError:
 
 # --- PAGE CONFIGURATION ---
 st.set_page_config(page_title="BreezyPro Logistics ERP", layout="wide")
+
+# --- SIDEBAR NAV STYLING (bigger, bolder, mobile-friendly touch targets) ---
+st.markdown("""
+<style>
+/* "Navigate" widget label above the radio options */
+section[data-testid="stSidebar"] div[data-testid="stWidgetLabel"] p {
+    font-size: 1.15rem !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: #31333F;
+    margin-bottom: 0.5rem !important;
+}
+
+/* Each navigation option row */
+section[data-testid="stSidebar"] div[role="radiogroup"] label {
+    padding: 0.75rem 0.6rem !important;
+    margin-bottom: 0.35rem !important;
+    border-radius: 10px !important;
+    min-height: 44px;               /* comfortable tap target on touch screens */
+    display: flex !important;
+    align-items: center !important;
+    transition: background-color 0.15s ease;
+}
+section[data-testid="stSidebar"] div[role="radiogroup"] label:hover {
+    background-color: rgba(255, 75, 75, 0.08);
+}
+
+/* The option text itself */
+section[data-testid="stSidebar"] div[role="radiogroup"] label p {
+    font-size: 1.1rem !important;
+    font-weight: 700 !important;
+    line-height: 1.5 !important;
+}
+
+/* Make the sidebar itself a touch wider so bolder text doesn't wrap awkwardly */
+section[data-testid="stSidebar"] {
+    min-width: 280px !important;
+}
+
+/* On narrow/mobile screens, Streamlit's sidebar becomes an overlay drawer —
+   keep the same sizing there so it stays legible rather than shrinking back down */
+@media (max-width: 640px) {
+    section[data-testid="stSidebar"] div[role="radiogroup"] label p {
+        font-size: 1.05rem !important;
+    }
+    section[data-testid="stSidebar"] div[role="radiogroup"] label {
+        min-height: 48px;           /* slightly larger target on touch devices */
+    }
+}
+
+/* ---------- App-wide readability (main content area, all pages) ---------- */
+
+/* Form/input field labels — e.g. "Job Reference", "Destination Country" */
+div[data-testid="stWidgetLabel"] p {
+    font-size: 1rem !important;
+    font-weight: 600 !important;
+}
+
+/* Body text inside markdown blocks (page intros, captions-as-markdown, etc.) */
+.stMarkdown p {
+    font-size: 1.05rem !important;
+    line-height: 1.65 !important;
+}
+
+/* Streamlit captions (muted helper text) — nudged up slightly, kept lighter-weight
+   so it still reads as secondary info rather than competing with body text */
+[data-testid="stCaptionContainer"] p {
+    font-size: 0.95rem !important;
+    line-height: 1.5 !important;
+}
+
+/* Text/number input and selectbox values */
+.stTextInput input,
+.stNumberInput input,
+.stTextArea textarea,
+div[data-baseweb="select"] * {
+    font-size: 1rem !important;
+}
+
+/* Buttons — primary actions like "Save Freight Job", "Generate Document" */
+.stButton button,
+.stFormSubmitButton button,
+.stDownloadButton button {
+    font-size: 1.05rem !important;
+    font-weight: 600 !important;
+    padding: 0.6rem 1.1rem !important;
+    min-height: 44px;               /* comfortable tap target on mobile here too */
+}
+
+/* Sub-tabs within a page (Overview / Documents / Checklist / Generate More) */
+button[data-baseweb="tab"] p {
+    font-size: 1.02rem !important;
+    font-weight: 600 !important;
+}
+
+/* Section headers written as st.subheader / st.markdown("**bold**") */
+h3, .stMarkdown strong {
+    font-weight: 700 !important;
+}
+</style>
+""", unsafe_allow_html=True)
 
 # --- SECRETS (Streamlit secrets → env vars → never hardcode in source) ---
 def _secret(key: str, default: str = "") -> str:
@@ -330,72 +438,56 @@ DEFAULT_PACKING_LIST_TEMPLATE = """
 # --- PDF & HTML GENERATION LOGIC ---
 # --- ROBUST PDF & HTML GENERATION LOGIC ---
 def generate_export_documents(job_number: str):
-    # Try fetching from the Supabase view first
-    response = supabase.table("view_shipment_documents").select("*").eq("job_number", job_number).execute()
-    
-    payload = {}
-    if response.data:
-        payload = response.data[0]
-    else:
-        # Fallback: fetch directly from freight_jobs table if view is empty
-        fallback_res = supabase.table("freight_jobs").select("*").eq("job_number", job_number).execute()
+    """Build Export Invoice + Packing List PDFs using the GS/Hema export layout (ReportLab)."""
+    from pdf_templates import render_invoice_pdf, render_packing_pdf
+
+    candidates = [job_number]
+    if "/" in job_number:
+        candidates.append(job_number.replace("/", "-"))
+    if "-" in job_number:
+        parts = job_number.rsplit("-", 2)
+        if len(parts) == 3 and parts[1].isdigit() and parts[2].isdigit():
+            candidates.append(f"{parts[0]}/{parts[1]}-{parts[2]}")
+
+    job = {}
+    resolved = job_number
+    for cand in candidates:
+        response = supabase.table("view_shipment_documents").select("*").eq("job_number", cand).execute()
+        if response.data:
+            job = response.data[0]
+            resolved = cand
+            break
+        fallback_res = supabase.table("freight_jobs").select("*").eq("job_number", cand).execute()
         if fallback_res.data:
-            payload = fallback_res.data[0]
-        else:
-            return None, None, None, None, f"No data found for job {job_number} in database."
+            job = fallback_res.data[0]
+            resolved = cand
+            break
+    if not job:
+        return None, None, None, None, (
+            f"No data found for job {job_number} in database. "
+            "Copy the exact job_number from Job Ledger, or save the job in Dispatch first."
+        )
 
-    # Clean and populate defaults for any missing or None database fields
-    payload['job_number'] = payload.get('job_number') or job_number
-    payload['job_date'] = str(payload.get('job_date') or "2026-09-15")
-    payload['entity'] = payload.get('entity') or "BreezyPro Logistics"
-    payload['origin'] = payload.get('origin') or "Thiruchengode, India"
-    payload['pol'] = payload.get('pol') or "Kamarajar / Ennore"
-    payload['pod'] = payload.get('pod') or "Durban, South Africa"
-    payload['dest_country'] = payload.get('dest_country') or "South Africa"
-    payload['transport_mode'] = payload.get('transport_mode') or "Sea RO-RO"
-    payload['incoterms'] = payload.get('incoterms') or "CIF"
-    payload['cargo_description'] = payload.get('cargo_description') or payload.get('commodity') or "Truck-mounted borehole drilling rigs and accessories"
-    payload['hs_code'] = payload.get('hs_code') or "8705.90"
-    payload['package_type'] = payload.get('package_type') or "Units"
-    
-    # Handle weights safely
-    gross = payload.get('gross_weight')
-    payload['gross_weight'] = f"{float(gross):,.1f}" if gross else "25,000.0"
-    
-    net = payload.get('net_weight')
-    payload['net_weight'] = f"{float(net):,.1f}" if net else "23,000.0"
-    
-    cbm_val = payload.get('cbm')
-    payload['cbm'] = f"{float(cbm_val):,.1f}" if cbm_val else "81.1"
-    
-    fob = payload.get('fob_value')
-    payload['fob_value'] = float(fob) if fob else 150000.0
-    
-    freight = payload.get('freight_cost')
-    payload['freight_cost'] = float(freight) if freight else 6500.0
+    entity = job.get("entity") or "BreezyPro"
+    if "arkex" in str(entity).lower():
+        entity_key = "ArkEx"
+    else:
+        entity_key = "BreezyPro"
 
-    # Render via Jinja DictLoader
-    env = Environment(
-        loader=DictLoader({
-            "invoice_template.html": DEFAULT_INVOICE_TEMPLATE,
-            "packing_list_template.html": DEFAULT_PACKING_LIST_TEMPLATE
-        }),
-        autoescape=select_autoescape(["html"])
-    )
-    
-    invoice_template = env.get_template("invoice_template.html")
-    rendered_invoice = invoice_template.render(data=payload)
-    inv_path = f"Invoice_{job_number.replace('/', '-')}.pdf"
-    with open(inv_path, "w+b") as f:
-        pisa.CreatePDF(rendered_invoice, dest=f)
-    
-    pl_template = env.get_template("packing_list_template.html")
-    rendered_pl = pl_template.render(data=payload)
-    pl_path = f"PackingList_{job_number.replace('/', '-')}.pdf"
-    with open(pl_path, "w+b") as f:
-        pisa.CreatePDF(rendered_pl, dest=f)
+    job = dict(job)
+    job["job_number"] = job.get("job_number") or resolved
+    payload = build_payload(job, entity_key)
 
-    return rendered_invoice, rendered_pl, inv_path, pl_path, None
+    safe = str(job["job_number"]).replace("/", "-")
+    inv_path = f"EXPORT_INVOICE_{safe}.pdf"
+    pl_path = f"EXPORT_PACKING_LIST_{safe}.pdf"
+    try:
+        render_invoice_pdf(payload, Path(inv_path))
+        render_packing_pdf(payload, Path(pl_path))
+    except Exception as e:
+        return None, None, None, None, f"PDF generation failed: {e}"
+
+    return None, None, inv_path, pl_path, None
 # --- EMAIL DISPATCH FUNCTION ---
 def send_documents_via_email(sender_email: str, sender_password: str, recipient_email: str, job_number: str, inv_path: str, pl_path: str):
     SMTP_SERVER = "smtp.gmail.com"
@@ -429,18 +521,19 @@ def send_documents_via_email(sender_email: str, sender_password: str, recipient_
         return False, str(e)
 
 
-# --- TOP NAVIGATION TABS ---
+# --- SIDEBAR NAVIGATION ---
 st.title("BreezyPro Operations Dashboard")
-tab_create, tab_ledger, tab_docs, tab_workspace = st.tabs([
-    "📝 Dispatch & Job Entry", 
-    "📊 Job Ledger & Status", 
+PAGES = [
+    "📝 Dispatch & Job Entry",
+    "📊 Job Ledger & Status",
     "📄 Export Document Generator",
-    "📂 Job Workspace & Checklist"
-])
+    "📂 Job Workspace & Checklist",
+]
+page = st.sidebar.radio("Navigate", PAGES, key="nav_page")
 
 
-# --- TAB 1: CREATE JOB ---
-with tab_create:
+# --- PAGE 1: CREATE JOB ---
+if page == "📝 Dispatch & Job Entry":
     st.markdown("Log new export movements and enforce statutory compliance rules.")
     st.divider()
 
@@ -632,8 +725,8 @@ with tab_create:
                 st.error(f"Database error: {e}")
 
 
-# --- TAB 2: JOB LEDGER & STATUS (Professional Row-Level Ledger) ---
-with tab_ledger:
+# --- PAGE 2: JOB LEDGER & STATUS (Professional Row-Level Ledger) ---
+elif page == "📊 Job Ledger & Status":
     st.subheader("📊 Operational Job Ledger & Status Tracking")
     st.markdown("Filter jobs below, then **select a job** to open its detail panel.")
     st.divider()
@@ -741,147 +834,306 @@ with tab_ledger:
         st.warning(f"Could not load job ledger table: {e}")
 
 
-# --- TAB 3: GENERATE DOCUMENTS, PREVIEW & EMAIL ---
-with tab_docs:
-    st.markdown("Pull live data from Supabase to preview, download, and email custom export documents.")
+# --- PAGE 3: GENERATE DOCUMENTS, DOWNLOAD & EMAIL ---
+elif page == "📄 Export Document Generator":
+    st.markdown("Generate **Export Invoice** and **Export Packing List** (standard India export layout) from job data.")
     st.divider()
-    
+
     col_input, _ = st.columns([1, 1])
     with col_input:
-        job_input = st.text_input("Enter Job Number to Preview/Generate:", value="01EXSA/2026-27")
-        preview_clicked = st.button("🔍 Load Document Previews", type="primary")
+        job_input = st.text_input("Job Number", value="01EXSA/2026-27")
+        preview_clicked = st.button("Generate PDFs", type="primary")
 
-    if preview_clicked or "inv_html" in st.session_state:
+    if preview_clicked or "inv_file" in st.session_state:
         if preview_clicked:
-            with st.spinner("Fetching database payload and rendering document previews..."):
+            with st.spinner("Building Export Invoice and Packing List..."):
                 inv_html, pl_html, inv_file, pl_file, error = generate_export_documents(job_input)
                 if error:
                     st.error(error)
                     st.stop()
+                st.session_state["inv_file"] = inv_file
+                st.session_state["pl_file"] = pl_file
+                st.session_state["active_job"] = job_input
+                st.success("PDFs ready — download below.")
+
+        if "inv_file" in st.session_state and st.session_state["inv_file"]:
+            d1, d2, email_tab = st.tabs(["Export Invoice", "Packing List", "Email"])
+            with d1:
+                p = st.session_state["inv_file"]
+                if os.path.exists(p):
+                    with open(p, "rb") as f:
+                        st.download_button("Download Export Invoice PDF", f, file_name=os.path.basename(p), mime="application/pdf", key="dl_inv")
+                    st.caption(p)
                 else:
-                    st.session_state["inv_html"] = inv_html
-                    st.session_state["pl_html"] = pl_html
-                    st.session_state["inv_file"] = inv_file
-                    st.session_state["pl_file"] = pl_file
-                    st.session_state["active_job"] = job_input
-                    st.success("Documents ready for inspection!")
-
-        if "inv_html" in st.session_state:
-            preview_tab1, preview_tab2, email_tab = st.tabs(["👁️ Commercial Invoice Preview", "👁️ Packing List Preview", "✉️ Email Documents"])
-            
-            with preview_tab1:
-                components.html(st.session_state["inv_html"], height=600, scrolling=True)
-                with open(st.session_state["inv_file"], "rb") as f:
-                    st.download_button("⬇️ Download Commercial Invoice PDF", f, file_name=st.session_state["inv_file"], mime="application/pdf", key="dl_inv")
-                    
-            with preview_tab2:
-                components.html(st.session_state["pl_html"], height=600, scrolling=True)
-                with open(st.session_state["pl_file"], "rb") as f:
-                    st.download_button("⬇️ Download Packing List PDF", f, file_name=st.session_state["pl_file"], mime="application/pdf", key="dl_pl")
-
+                    st.warning("Invoice file missing — generate again.")
+            with d2:
+                p = st.session_state["pl_file"]
+                if os.path.exists(p):
+                    with open(p, "rb") as f:
+                        st.download_button("Download Packing List PDF", f, file_name=os.path.basename(p), mime="application/pdf", key="dl_pl")
+                    st.caption(p)
+                else:
+                    st.warning("Packing list file missing — generate again.")
             with email_tab:
-                st.subheader("Dispatch Documents via Email")
-                st.markdown("Enter your Gmail sender credentials and the recipient address to dispatch the generated PDFs.")
-                
-                sender_email_input = st.text_input("Sender Gmail Address", value="androsaty@gmail.com")
-                sender_password_input = st.text_input("Sender App Password (16 characters)", type="password", placeholder="mgoj jmwe yjcb cnwf")
-                recipient = st.text_input("Recipient Email Address", placeholder="client@logistics.com")
-                
-                if st.button("🚀 Send Email with Attachments", type="primary"):
+                st.markdown("Send both PDFs via Gmail.")
+                sender_email_input = st.text_input("Sender Gmail", value="")
+                sender_password_input = st.text_input("App Password", type="password")
+                recipient = st.text_input("Recipient")
+                if st.button("Send Email", type="primary"):
                     if not sender_email_input or not sender_password_input or not recipient:
-                        st.error("Please fill in all sender credentials and the recipient email address.")
+                        st.error("Fill sender, app password, and recipient.")
                     else:
-                        with st.spinner("Dispatching email via Gmail SMTP..."):
-                            success, err = send_documents_via_email(
-                                sender_email_input,
-                                sender_password_input,
-                                recipient, 
-                                st.session_state["active_job"], 
-                                st.session_state["inv_file"], 
-                                st.session_state["pl_file"]
-                            )
-                            if success:
-                                st.success(f"Successfully emailed documents for job {st.session_state['active_job']} to {recipient}!")
-                            else:
-                                st.error(f"Failed to send email. Error: {err}")
+                        success, err = send_documents_via_email(
+                            sender_email_input, sender_password_input, recipient,
+                            st.session_state["active_job"],
+                            st.session_state["inv_file"], st.session_state["pl_file"],
+                        )
+                        if success:
+                            st.success(f"Sent to {recipient}")
+                        else:
+                            st.error(err)
 
-# --- TAB 4: JOB WORKSPACE & COUNTRY CHECKLIST ---
-with tab_workspace:
-    st.subheader("📂 Job Workspace & Country Document Checklist")
-    st.markdown("Select a job to review generated documents and the full A/B/C/D compliance checklist.")
-    st.divider()
+
+# --- PAGE 4: JOB WORKSPACE (simple 3-panel + Generate More) ---
+elif page == "📂 Job Workspace & Checklist":
+    st.subheader("Job Workspace")
+    st.caption("Pick a job → review status → download docs → update checklist.")
 
     jobs = list_jobs()
     if not jobs:
-        st.info("No jobs with folders yet. Create one in the Dispatch tab — folders and documents will be auto-generated.")
+        st.info("No job folders yet. Create a job in **Dispatch & Job Entry** first.")
     else:
-        job_labels = [f"{j['entity']}  ·  {j['country'].replace('_', ' ')}  ·  {j['job_number']}" for j in jobs]
-        selected = st.selectbox("Select Job", job_labels, key="ws_job_select")
-        idx = job_labels.index(selected)
-        job = jobs[idx]
-
-        # Clean header — no local path exposed
-        st.markdown(f"**{job['entity']}**  ·  **{job['country'].replace('_', ' ')}**  ·  `{job['job_number']}`")
-
-        from pathlib import Path as P
-        root = P(job["path"])
-        files = sorted([f for f in root.rglob("*") if f.is_file() and f.suffix.lower() in (".pdf", ".docx", ".xlsx")])
-        if files:
-            st.markdown("##### Documents")
-            # Group by phase folder name for cleaner display
-            by_phase = {}
-            for f in files:
-                try:
-                    phase = f.relative_to(root).parts[0] if len(f.relative_to(root).parts) > 1 else "Root"
-                except Exception:
-                    phase = "Root"
-                by_phase.setdefault(phase, []).append(f)
-
-            phase_titles = {
-                "A_Pre_Shipment": "A · Pre-Shipment",
-                "B_Shipment_Customs_Port": "B · Shipment / Customs",
-                "C_Post_Shipment_Bank_Buyer": "C · Post-Shipment / Bank",
-                "D_Buyer_Side_Verify": "D · Buyer-Side",
-            }
-            for phase, flist in by_phase.items():
-                title = phase_titles.get(phase, phase)
-                with st.expander(f"{title}  ({len(flist)} file(s))", expanded=True):
-                    for f in flist:
-                        cols = st.columns([4, 1])
-                        with cols[0]:
-                            st.markdown(f"**{f.name}**")
-                        with cols[1]:
-                            mime = "application/pdf" if f.suffix.lower() == ".pdf" else \
-                                   "application/vnd.openxmlformats-officedocument.wordprocessingml.document" if f.suffix.lower() == ".docx" else \
-                                   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                            with open(f, "rb") as fh:
-                                st.download_button("Download", fh, file_name=f.name, mime=mime,
-                                                   key=f"ws_dl_{f.name}_{phase}")
-
-        st.divider()
+        job_labels = [f"{j['entity']}  |  {j['country'].replace('_', ' ')}  |  {j['job_number']}" for j in jobs]
+        selected = st.selectbox("Job", job_labels, key="ws_job_select")
+        job = jobs[job_labels.index(selected)]
+        root = Path(job["path"])
         country = job["country"].replace("_", " ")
-        rules = get_country(country)
-        if rules:
-            st.markdown(f"##### Compliance Checklist — {country}")
-            st.caption(
-                f"Complexity: **{rules.get('documentation_complexity') or '—'}**  ·  "
-                f"Ports: {rules.get('main_ports') or '—'}  ·  "
-                f"Language: {rules.get('official_languages') or '—'}"
+        view = build_checklist_view(country, root)
+        s = view["summary"]
+
+        # Compact header strip
+        h1, h2, h3, h4 = st.columns([2, 1, 1, 1])
+        with h1:
+            st.markdown(f"### `{job['job_number']}`")
+            st.caption(f"{job['entity']} · {country}")
+        h2.metric("Complete", f"{s['pct']}%")
+        h3.metric("Done", s["done"])
+        h4.metric("Left", s["pending"] + s["in_progress"])
+
+        sub_overview, sub_docs, sub_check, sub_more = st.tabs(["Overview", "Documents", "Checklist", "➕ Generate More"])
+
+        # ----- Overview -----
+        with sub_overview:
+            c1, c2 = st.columns(2)
+            with c1:
+                st.markdown("**Country profile**")
+                st.write(f"Complexity: **{view.get('complexity') or '—'}**")
+                st.write(f"Ports: {view.get('ports') or '—'}")
+                st.write(f"Language: {view.get('languages') or '—'}")
+            with c2:
+                st.markdown("**Phase snapshot**")
+                for phase in view["phases"]:
+                    n_done = sum(1 for d in phase["docs"] if d["saved_status"] in ("Done", "N/A"))
+                    n_tot = len(phase["docs"])
+                    label = phase["title"].split("(")[0].strip()
+                    st.progress(n_done / n_tot if n_tot else 0, text=f"{label}: {n_done}/{n_tot}")
+            if view.get("key_risks"):
+                st.warning(f"**Risks:** {view['key_risks']}")
+            if view.get("updated_at"):
+                st.caption(f"Checklist updated: {view['updated_at']}")
+
+        # ----- Documents -----
+        with sub_docs:
+            files = sorted(
+                [f for f in root.rglob("*") if f.is_file() and f.suffix.lower() in (".pdf", ".docx", ".xlsx")]
             )
-            if rules.get("key_risks"):
-                st.warning(f"**Key risks:** {rules.get('key_risks')}")
-            phase_map = {
-                "A_PRE_SHIPMENT": "A. PRE-SHIPMENT (India side)",
-                "B_SHIPMENT": "B. SHIPMENT (Customs & Port)",
-                "C_POST_SHIPMENT": "C. POST-SHIPMENT (Bank & Buyer)",
-                "D_BUYER_SIDE": "D. BUYER-SIDE (Importer — verify)",
-            }
-            for phase_key, phase_title in phase_map.items():
-                docs_list = rules["phases"].get(phase_key, [])
-                with st.expander(f"{phase_title}  ({len(docs_list)} items)", expanded=(phase_key == "A_PRE_SHIPMENT")):
-                    for d in docs_list:
-                        st.markdown(f"**{d['num']}. {d['document']}**  —  {d.get('status', '')}")
+            if not files:
+                st.info("No documents generated yet. Save the job from Dispatch or use Export Document Generator.")
+            else:
+                phase_titles = {
+                    "A_Pre_Shipment": "A · Pre-Shipment",
+                    "B_Shipment_Customs_Port": "B · Shipment / Customs",
+                    "C_Post_Shipment_Bank_Buyer": "C · Post-Shipment / Bank",
+                    "D_Buyer_Side_Verify": "D · Buyer-Side",
+                }
+                by_phase = {}
+                for f in files:
+                    try:
+                        phase = f.relative_to(root).parts[0] if len(f.relative_to(root).parts) > 1 else "Other"
+                    except Exception:
+                        phase = "Other"
+                    by_phase.setdefault(phase, []).append(f)
+
+                for phase, flist in by_phase.items():
+                    st.markdown(f"**{phase_titles.get(phase, phase)}**")
+                    for f in flist:
+                        c1, c2 = st.columns([5, 1])
+                        c1.write(f.name)
+                        mime = (
+                            "application/pdf" if f.suffix.lower() == ".pdf"
+                            else "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                            if f.suffix.lower() == ".docx"
+                            else "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                        )
+                        with open(f, "rb") as fh:
+                            c2.download_button("Download", fh, file_name=f.name, mime=mime, key=f"dl_{phase}_{f.name}")
+
+        # ----- Checklist -----
+        with sub_check:
+            if not view["phases"]:
+                st.info(f"No checklist rules for '{country}'.")
+            else:
+                phase_names = [p["title"] for p in view["phases"]]
+                phase_pick = st.radio("Phase", phase_names, horizontal=True, key="ws_phase_radio")
+                phase = next(p for p in view["phases"] if p["title"] == phase_pick)
+                phase_key = phase["key"]
+
+                b1, b2, b3, b4 = st.columns(4)
+                if b1.button("All Done", key=f"bd_{phase_key}"):
+                    bulk_set_phase_status(root, phase_key, "Done", country)
+                    st.rerun()
+                if b2.button("All Pending", key=f"bp_{phase_key}"):
+                    bulk_set_phase_status(root, phase_key, "Pending", country)
+                    st.rerun()
+                if b3.button("All N/A", key=f"bn_{phase_key}"):
+                    bulk_set_phase_status(root, phase_key, "N/A", country)
+                    st.rerun()
+
+                st.markdown("---")
+                for d in phase["docs"]:
+                    icon = {"Done": "✅", "In Progress": "🔄", "Pending": "⬜", "N/A": "➖"}.get(d["saved_status"], "⬜")
+                    left, right = st.columns([3, 1])
+                    with left:
+                        st.markdown(f"{icon} **{d['num']}. {d['document']}**")
+                        bits = []
+                        if d.get("responsible"):
+                            bits.append(d["responsible"])
                         if d.get("critical_notes"):
-                            st.caption(f"{d['critical_notes']}  ·  Responsible: {d.get('responsible', '')}")
-        else:
-            st.info(f"No structured checklist found for '{country}'.")
+                            bits.append(d["critical_notes"])
+                        if bits:
+                            st.caption(" · ".join(bits))
+                    with right:
+                        new_st = st.selectbox(
+                            "Status",
+                            STATUS_OPTIONS,
+                            index=STATUS_OPTIONS.index(d["saved_status"]) if d["saved_status"] in STATUS_OPTIONS else 0,
+                            key=f"st_{d['key']}_{job['job_number']}",
+                            label_visibility="collapsed",
+                        )
+                        if new_st != d["saved_status"]:
+                            update_item_status(root, phase_key, d["num"], new_st)
+                            st.rerun()
+
+        # ----- Generate More (optional docs: DDP Quotation, Document Handover, Tax Invoice, Foreign Remittance) -----
+        with sub_more:
+            st.caption(
+                "These aren't generated automatically for every job — DDP Quotation happens before "
+                "booking, and not every job needs a Tax Invoice or remittance letter yet. Fill in the "
+                "fields relevant to the document you need and generate it on demand."
+            )
+
+            doc_choice = st.selectbox(
+                "Document to generate",
+                ["DDP Quotation", "Document Handover Letter", "Tax Invoice", "Foreign Remittance"],
+                key="more_doc_choice",
+            )
+
+            with st.form(key="more_doc_form"):
+                st.markdown("**Buyer / Consignee** (used by all four documents)")
+                m_consignee_name = st.text_input("Consignee / Buyer Name", key="more_consignee_name")
+                m_consignee_address = st.text_input("Consignee / Buyer Address", key="more_consignee_address")
+
+                extra: dict = {}
+
+                if doc_choice == "DDP Quotation":
+                    m_mode = st.radio("Quotation type", ["FR (Ocean Freight)", "RORO"], key="more_ddp_mode")
+                    extra["ddp_mode"] = "RORO" if "RORO" in m_mode else "FR"
+                    st.info(
+                        "Everything except the rate/pricing table fills automatically. The pricing "
+                        "table itself (13 line items across USD/EUR/INR) is left blank in the generated "
+                        "file for you to enter manually — those are one-off commercial figures."
+                    )
+
+                elif doc_choice == "Document Handover Letter":
+                    extra["bl_number"] = st.text_input("BL Number", key="more_bl_no")
+                    extra["vessel_name"] = st.text_input("Vessel Name", key="more_vessel")
+                    extra["leo_number"] = st.text_input("LEO Number (optional)", key="more_leo")
+                    extra["insurance_policy_no"] = st.text_input("Insurance Policy No. (optional)", key="more_policy_handover")
+                    st.caption(
+                        "Component-supplier vendor invoice rows (up to 10) aren't captured in this form yet — "
+                        "the generated letter will have those rows blank rather than reusing another job's vendors."
+                    )
+
+                elif doc_choice == "Tax Invoice":
+                    st.markdown("**Service lines** (leave rate at 0 to skip a line)")
+                    edi_rate = st.number_input("EDI / Customs Filing (₹)", min_value=0.0, step=100.0, key="more_edi")
+                    wharfage_rate = st.number_input("Wharfage (₹)", min_value=0.0, step=100.0, key="more_wharfage")
+                    marine_rate = st.number_input("Marine Insurance (₹)", min_value=0.0, step=100.0, key="more_marine")
+                    sundry_rate = st.number_input("Sundry Expenses (₹)", min_value=0.0, step=100.0, key="more_sundry")
+                    extra["insurance_policy_no"] = st.text_input("Marine Insurance Policy No.", key="more_policy_tax")
+                    st.markdown("**Ocean Freight** (charged at IGST 5%, not 18%)")
+                    per_cbm = st.number_input("Ocean Freight Rate (USD/CBM)", min_value=0.0, step=1.0, key="more_per_cbm")
+                    baf_usd = st.number_input("BAF-inclusive rate (USD/CBM)", min_value=0.0, step=1.0, key="more_baf")
+                    fx_rate = st.number_input("Exchange Rate (USD→INR)", min_value=0.0, step=0.01, value=87.50, key="more_fx")
+                    freight_inr = st.number_input("Ocean Freight Total (₹)", min_value=0.0, step=100.0, key="more_freight_inr")
+                    extra["advance_received"] = st.number_input("Advance Received (₹, optional)", min_value=0.0, step=100.0, key="more_advance")
+                    extra["service_lines"] = [
+                        {"rate": edi_rate, "amount": edi_rate},
+                        {"rate": wharfage_rate, "amount": wharfage_rate},
+                        {"rate": marine_rate, "amount": marine_rate},
+                        {"rate": sundry_rate, "amount": sundry_rate},
+                        {"rate": per_cbm, "amount": freight_inr, "per_cbm_rate": per_cbm, "baf_usd": baf_usd, "exchange_rate": fx_rate},
+                    ]
+
+                elif doc_choice == "Foreign Remittance":
+                    extra["beneficiary_name"] = st.text_input("Beneficiary Name", key="more_ben_name")
+                    extra["beneficiary_address"] = st.text_input("Beneficiary Address", key="more_ben_addr")
+                    extra["beneficiary_bank_name"] = st.text_input("Beneficiary Bank Name", key="more_ben_bank")
+                    extra["beneficiary_account_no"] = st.text_input("Beneficiary A/C No.", key="more_ben_acct")
+                    extra["beneficiary_swift"] = st.text_input("Beneficiary SWIFT Code", key="more_ben_swift")
+                    extra["remittance_amount"] = st.number_input("Remittance Amount", min_value=0.0, step=100.0, key="more_remit_amt")
+                    extra["remittance_purpose"] = st.text_area("Purpose of Remittance", key="more_remit_purpose")
+
+                generate_clicked = st.form_submit_button("Generate Document", type="primary")
+
+            if generate_clicked:
+                job_data = {
+                    "job_number": job["job_number"],
+                    "entity": job["entity"],
+                    "dest_country": country,
+                    "consignee_name": m_consignee_name,
+                    "buyer_name": m_consignee_name,
+                    "consignee_address": m_consignee_address,
+                    "buyer_address": m_consignee_address,
+                }
+                if doc_choice == "Tax Invoice":
+                    service_lines = extra.pop("service_lines")
+                    job_data.update(extra)
+                    job_data["tax_invoice_service_lines"] = service_lines
+                elif doc_choice == "Document Handover Letter":
+                    job_data.update(extra)
+                else:
+                    job_data.update(extra)
+
+                doc_type_map = {
+                    "DDP Quotation": "ddp_quotation",
+                    "Document Handover Letter": "document_handover",
+                    "Tax Invoice": "tax_invoice",
+                    "Foreign Remittance": "foreign_remittance",
+                }
+                try:
+                    result = generate_optional_document(
+                        entity=job["entity"],
+                        country=country,
+                        job_number=job["job_number"],
+                        job_data=job_data,
+                        doc_type=doc_type_map[doc_choice],
+                    )
+                    gen = result["generated"][0]
+                    if gen.get("error"):
+                        st.error(f"Generation failed: {gen['error']}")
+                    else:
+                        st.success(f"Generated: {Path(gen['file']).name}")
+                        st.info("Open the **Documents** tab above (you may need to switch tabs and back) to download it.")
+                except Exception as e:
+                    st.error(f"Generation failed: {e}")
