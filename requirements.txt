@@ -5,6 +5,9 @@ psycopg2-binary
 supabase
 jinja2
 xhtml2pdf
-python-docx
 openpyxl
+python-docx
+num2words
 reportlab
+python-dotenv
+Pillow
