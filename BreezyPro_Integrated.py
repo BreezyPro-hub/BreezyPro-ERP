@@ -142,7 +142,6 @@ def _secret(key: str, default: str = "") -> str:
     try:
         if key in st.secrets:
             return str(st.secrets[key])
-        # support nested [db] style later if needed
         if "db" in st.secrets and key in st.secrets["db"]:
             return str(st.secrets["db"][key])
         if "supabase" in st.secrets and key in st.secrets["supabase"]:
@@ -199,243 +198,6 @@ def init_connection():
 engine = init_connection()
 supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
 
-# --- FALLBACK EMBEDDED HTML TEMPLATES (Ensures zero missing file errors) ---
-# --- PROFESSIONAL ENTERPRISE HTML TEMPLATES ---
-DEFAULT_INVOICE_TEMPLATE = """
-<!DOCTYPE html>
-<html>
-<head>
-    <style>
-        body { font-family: Helvetica, Arial, sans-serif; font-size: 10pt; color: #111; margin: 0; padding: 15px; line-height: 1.3; }
-        .header-table, .details-table, .items-table, .footer-table { width: 100%; border-collapse: collapse; }
-        .header-table td, .details-table td, .footer-table td { padding: 5px; vertical-align: top; }
-        .box { border: 1px solid #333; padding: 8px; margin-bottom: 10px; }
-        .company-title { font-size: 16pt; font-weight: bold; color: #0f4c81; margin: 0; }
-        .doc-title { font-size: 14pt; font-weight: bold; text-align: center; background-color: #0f4c81; color: white; padding: 6px; margin: 10px 0; }
-        .items-table th { background-color: #0f4c81; color: white; border: 1px solid #333; padding: 6px; font-size: 9pt; text-align: left; }
-        .items-table td { border: 1px solid #333; padding: 6px; font-size: 9pt; vertical-align: top; }
-        .text-right { text-align: right; }
-        .text-center { text-align: center; }
-        .bold { font-weight: bold; }
-        .small-text { font-size: 8pt; color: #555; }
-    </style>
-</head>
-<body>
-
-    <!-- Header / Exporter Info -->
-    <table class="header-table">
-        <tr>
-            <td style="width: 60%;">
-                <p class="company-title">BREEZYPRO LOGISTICS LLP / ARKEX</p>
-                <p class="small-text">
-                    Export Division, 2nd Floor, Industrial Estate<br>
-                    Thiruchengode, Tamil Nadu, India - 637211<br>
-                    Email: operations@breezypro.com | IEC: 3219045678
-                </p>
-            </td>
-            <td style="width: 40%; text-align: right;" class="box">
-                <strong>COMMERCIAL INVOICE</strong><br>
-                <span style="font-size: 11pt; color: #0f4c81; font-weight: bold;">{{ data.job_number }}</span><br>
-                <span class="small-text">Date: {{ data.job_date }}</span>
-            </td>
-        </tr>
-    </table>
-
-    <!-- Consignee & Shipment Details Grid -->
-    <table class="details-table box">
-        <tr>
-            <td style="width: 50%; border-right: 1px solid #333;">
-                <span class="bold">CONSIGNEE / BUYER:</span><br>
-                Global Import & Infrastructure Ltd.<br>
-                Plot 45, Industrial Port Access Road<br>
-                {{ data.pod }} / {{ data.dest_country|default("Africa") }}<br>
-                <span class="small-text">Tax ID / TIN: C009841293X</span>
-            </td>
-            <td style="width: 50%;">
-                <span class="bold">SHIPMENT DETAILS:</span><br>
-                <strong>Port of Loading:</strong> {{ data.pol|default("Kamarajar / Ennore, India") }}<br>
-                <strong>Port of Discharge:</strong> {{ data.pod }}<br>
-                <strong>Country of Origin:</strong> India<br>
-                <strong>Incoterms:</strong> {{ data.incoterms }} | <strong>Mode:</strong> {{ data.transport_mode|default("Sea RO-RO") }}
-            </td>
-        </tr>
-    </table>
-
-    <!-- Itemized Goods Table -->
-    <table class="items-table">
-        <tr>
-            <th style="width: 5%;">S/N</th>
-            <th style="width: 45%;">Description of Goods & HS Code</th>
-            <th style="width: 15%;" class="text-center">Gross / Net Wt</th>
-            <th style="width: 15%;" class="text-center">Volume (CBM)</th>
-            <th style="width: 20%;" class="text-right">Total Amount (USD)</th>
-        </tr>
-        <tr>
-            <td>1</td>
-            <td>
-                <strong>{{ data.cargo_description }}</strong><br>
-                <span class="small-text">HS Code: {{ data.hs_code }}</span><br>
-                <span class="small-text">Package Type: {{ data.package_type }}</span>
-            </td>
-            <td class="text-center">
-                {{ data.gross_weight }} KGs<br>
-                <span class="small-text">Net: {{ data.net_weight }} KGs</span>
-            </td>
-            <td class="text-center">{{ data.cbm }} CBM</td>
-            <td class="text-right">${{ "{:,.2f}".format(data.fob_value|float) }}</td>
-        </tr>
-    </table>
-
-    <!-- Totals & Financial Summary -->
-    <table class="details-table box" style="margin-top: 10px;">
-        <tr>
-            <td style="width: 60%; font-size: 8pt;">
-                <strong>DECLARATION:</strong><br>
-                We declare that this invoice shows the actual price of the goods described and that all particulars are true and correct. Goods originating from India.<br><br>
-                <strong>BANK DETAILS FOR REMITTANCE:</strong><br>
-                Bank Name: HDFC Bank Ltd, Thiruchengode Branch<br>
-                A/C No: 50200084931024 | IFSC: HDFC0001842 | SWIFT: HDFCINBBXXX
-            </td>
-            <td style="width: 40%; text-align: right;">
-                <table style="width: 100%;">
-                    <tr><td>FOB Value:</td><td class="text-right">${{ "{:,.2f}".format(data.fob_value|float) }}</td></tr>
-                    <tr><td>Estimated Freight:</td><td class="text-right">${{ "{:,.2f}".format(data.freight_cost|float) }}</td></tr>
-                    <tr style="font-size: 11pt; font-weight: bold; border-top: 1px solid #333;">
-                        <td>Invoice Total:</td>
-                        <td class="text-right">${{ "{:,.2f}".format((data.fob_value|float) + (data.freight_cost|float)) }}</td>
-                    </tr>
-                </table>
-            </td>
-        </tr>
-    </table>
-
-    <!-- Sign-off -->
-    <table class="footer-table" style="margin-top: 20px;">
-        <tr>
-            <td><span class="small-text">This is a computer-generated export document via BreezyPro ERP.</span></td>
-            <td class="text-right" style="padding-top: 30px;">
-                <strong>For BREEZYPRO LOGISTICS LLP</strong><br><br><br>
-                ________________________________________<br>
-                Authorized Signatory
-            </td>
-        </tr>
-    </body>
-</html>
-"""
-
-DEFAULT_PACKING_LIST_TEMPLATE = """
-<!DOCTYPE html>
-<html>
-<head>
-    <style>
-        body { font-family: Helvetica, Arial, sans-serif; font-size: 10pt; color: #111; margin: 0; padding: 15px; line-height: 1.3; }
-        .header-table, .details-table, .items-table, .footer-table { width: 100%; border-collapse: collapse; }
-        .header-table td, .details-table td, .footer-table td { padding: 5px; vertical-align: top; }
-        .box { border: 1px solid #333; padding: 8px; margin-bottom: 10px; }
-        .company-title { font-size: 16pt; font-weight: bold; color: #2b7a78; margin: 0; }
-        .items-table th { background-color: #2b7a78; color: white; border: 1px solid #333; padding: 6px; font-size: 9pt; text-align: left; }
-        .items-table td { border: 1px solid #333; padding: 6px; font-size: 9pt; vertical-align: top; }
-        .text-right { text-align: right; }
-        .text-center { text-align: center; }
-        .bold { font-weight: bold; }
-        .small-text { font-size: 8pt; color: #555; }
-    </style>
-</head>
-<body>
-
-    <!-- Header -->
-    <table class="header-table">
-        <tr>
-            <td style="width: 60%;">
-                <p class="company-title">BREEZYPRO LOGISTICS LLP / ARKEX</p>
-                <p class="small-text">
-                    Export Logistics & Documentation Division<br>
-                    Thiruchengode, Tamil Nadu, India - 637211
-                </p>
-            </td>
-            <td style="width: 40%; text-align: right;" class="box">
-                <strong>PACKING & WEIGHT LIST</strong><br>
-                <span style="font-size: 11pt; color: #2b7a78; font-weight: bold;">{{ data.job_number }}</span><br>
-                <span class="small-text">Date: {{ data.job_date }}</span>
-            </td>
-        </tr>
-    </table>
-
-    <!-- Shipper / Consignee -->
-    <table class="details-table box">
-        <tr>
-            <td style="width: 50%; border-right: 1px solid #333;">
-                <span class="bold">SHIPPER / EXPORTER:</span><br>
-                BreezyPro Logistics LLP<br>
-                Origin: Thiruchengode, India<br>
-                Port of Loading: {{ data.pol|default("Kamarajar / Ennore") }}
-            </td>
-            <td style="width: 50%;">
-                <span class="bold">CONSIGNEE / DESTINATION:</span><br>
-                Port of Discharge: {{ data.pod }}<br>
-                Transport Mode: {{ data.transport_mode|default("Sea RO-RO") }}<br>
-                Incoterms: {{ data.incoterms }}
-            </td>
-        </tr>
-    </table>
-
-    <!-- Package Specification Table -->
-    <table class="items-table">
-        <tr>
-            <th style="width: 15%;">Marks & Nos</th>
-            <th style="width: 45%;">Description of Packages & Cargo</th>
-            <th style="width: 13%;" class="text-center">Gross Wt</th>
-            <th style="width: 13%;" class="text-center">Net Wt</th>
-            <th style="width: 14%;" class="text-center">Meas. (CBM)</th>
-        </tr>
-        <tr>
-            <td class="text-center">
-                <strong>BP/EXP/2026</strong><br>
-                <span class="small-text">1 to 01</span>
-            </td>
-            <td>
-                <strong>{{ data.cargo_description }}</strong><br>
-                <span class="small-text">HS Code: {{ data.hs_code }}</span><br>
-                <span class="small-text">Container / Unit Type: {{ data.package_type }}</span>
-            </td>
-            <td class="text-center">{{ data.gross_weight }} KGs</td>
-            <td class="text-center">{{ data.net_weight }} KGs</td>
-            <td class="text-center">{{ data.cbm }} CBM</td>
-        </tr>
-    </table>
-
-    <!-- Total Weights Box -->
-    <table class="details-table box" style="margin-top: 10px;">
-        <tr>
-            <td style="width: 60%;">
-                <strong>Total Number of Packages:</strong> 1 Unit / Assembly<br>
-                <strong>Handling Instructions:</strong> Handle with Care. Top Heavy Equipment.
-            </td>
-            <td style="width: 40%; text-align: right;">
-                <strong>Total Gross Weight:</strong> {{ data.gross_weight }} KGs<br>
-                <strong>Total Net Weight:</strong> {{ data.net_weight }} KGs<br>
-                <strong>Total Volume:</strong> {{ data.cbm }} CBM
-            </td>
-        </tr>
-    </table>
-
-    <!-- Sign-off -->
-    <table class="footer-table" style="margin-top: 40px;">
-        <tr>
-            <td><span class="small-text">Certified true and correct weight and measurements.</span></td>
-            <td class="text-right" style="padding-top: 30px;">
-                <strong>For BREEZYPRO LOGISTICS LLP</strong><br><br><br>
-                ________________________________________<br>
-                Authorized Signatory
-            </td>
-        </tr>
-    </table>
-
-</body>
-</html>
-"""
-
-# --- PDF & HTML GENERATION LOGIC ---
 # --- ROBUST PDF & HTML GENERATION LOGIC ---
 def generate_export_documents(job_number: str):
     """Build Export Invoice + Packing List PDFs using the GS/Hema export layout (ReportLab)."""
@@ -488,6 +250,7 @@ def generate_export_documents(job_number: str):
         return None, None, None, None, f"PDF generation failed: {e}"
 
     return None, None, inv_path, pl_path, None
+
 # --- EMAIL DISPATCH FUNCTION ---
 def send_documents_via_email(sender_email: str, sender_password: str, recipient_email: str, job_number: str, inv_path: str, pl_path: str):
     SMTP_SERVER = "smtp.gmail.com"
@@ -554,7 +317,6 @@ if page == "📝 Dispatch & Job Entry":
             "complexity": rules.get("documentation_complexity"),
             "raw_key": c,
         }
-    # Keep backward-compatible keys
     if "South Africa" not in compliance_db and "SOUTH AFRICA" in [k.upper() for k in compliance_db]:
         pass
 
@@ -604,7 +366,7 @@ if page == "📝 Dispatch & Job Entry":
             pod = st.text_input("Enter Port of Discharge")
             statutory_license = st.text_input("Import License / FDI Number")
             
-        transport_mode = st.selectbox("Transport Mode", ["Sea RO-RO", "Sea FCL", "Sea LCL", "Air"])
+        transport_mode = st.selectbox("Transport Mode", ["Sea RO-RO", "Sea 40' Flat Rack", "Sea FCL", "Sea LCL", "Air"])
         incoterms = st.selectbox("Incoterms", ["CIF", "CFR", "FOB", "EXW"])
         
     with col3:
@@ -618,11 +380,35 @@ if page == "📝 Dispatch & Job Entry":
             hs_code = selected_hs.split(" - ")[0] 
             
         package_type = st.selectbox("Package Type", ["Units", "Wooden Crates", "Pallets", "Containers"])
+        
+        st.markdown("**Dimensions & CBM Calculator**")
+        qty = st.number_input("Quantity", min_value=1, value=1)
+        dim_unit = st.selectbox("Unit", ["Meters", "Centimeters"])
+        d1, d2, d3 = st.columns(3)
+        l = d1.number_input("L", min_value=0.0, value=11.16)
+        w = d2.number_input("W", min_value=0.0, value=2.56)
+        h = d3.number_input("H", min_value=0.0, value=3.91)
+        
+        raw_cbm = (l * w * h * qty) if dim_unit == "Meters" else ((l * w * h * qty) / 1000000)
+        cbm = st.number_input("Billed Volume (CBM)", min_value=0.0, step=0.1, value=float(round(raw_cbm, 2)))
+        
         gross_weight = st.number_input("Gross Weight (KGs)", min_value=0.0, step=0.1, value=25000.0)
         net_weight = st.number_input("Net Weight (KGs)", min_value=0.0, step=0.1, value=23000.0)
-        cbm = st.number_input("Volume (CBM)", min_value=0.0, step=0.1, value=81.1)
         fob_value = st.number_input("FOB Value (USD)", min_value=0.0, step=100.0, value=150000.0)
-        freight_cost = st.number_input("Freight Cost (USD)", min_value=0.0, step=100.0, value=6500.0)
+
+        st.markdown("**Real-Time Ocean Rates & Overrides**")
+        if transport_mode == "Sea RO-RO":
+            est_ocean = float(round(189.0 * cbm, 2))
+            est_origin = 700.0
+        elif transport_mode == "Sea 40' Flat Rack":
+            est_ocean = 18833.0
+            est_origin = 1611.0
+        else:
+            est_ocean = 6500.0
+            est_origin = 700.0
+            
+        freight_cost = st.number_input("Ocean Freight (USD) - Actual", value=est_ocean)
+        origin_handling = st.number_input("Origin Handling (USD) - Actual", value=est_origin)
 
     st.markdown("<br>", unsafe_allow_html=True)
     submitted = st.button("💾 Save Freight Job & Run Compliance Check", type="primary", use_container_width=True)
@@ -639,7 +425,6 @@ if page == "📝 Dispatch & Job Entry":
         else:
             fdi_val = statutory_license if statutory_license else None
             
-            # Check if columns exist or insert safely
             insert_query = text("""
                 INSERT INTO freight_jobs (
                     job_number, entity, job_date, transport_mode, cargo_description,
@@ -674,7 +459,6 @@ if page == "📝 Dispatch & Job Entry":
                 with engine.begin() as conn:  
                     conn.execute(insert_query, params)
                 
-                # Phase-1: auto-create folder tree + generate core documents
                 country_key = rules.get("raw_key") if rules else dest_country.upper().replace(" ", " ")
                 if dest_country != "Other" and dest_country in compliance_db:
                     country_key = compliance_db[dest_country].get("raw_key", dest_country.upper())
@@ -699,6 +483,7 @@ if page == "📝 Dispatch & Job Entry":
                     "cbm": f"{cbm:,.1f}",
                     "fob_value": fob_value,
                     "freight_cost": freight_cost,
+                    "origin_handling": origin_handling, 
                 }
                 try:
                     result = create_job_and_docs(
