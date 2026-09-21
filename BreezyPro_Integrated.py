@@ -351,9 +351,6 @@ if page == "📝 Dispatch & Job Entry":
             else:
                 pod = st.text_input("Enter Port of Discharge")
                 statutory_license = st.text_input("Import License / FDI Number")
-                
-            transport_mode = st.selectbox("Transport Mode", ["Sea RO-RO", "Sea 40' Flat Rack", "Sea FCL", "Sea LCL", "Air"])
-            incoterms = st.selectbox("Incoterms", ["CIF", "CFR", "FOB", "EXW"])
 
     # --- SECTION 2: CARGO SPECIFICATIONS & DIMENSIONS ---
     st.subheader("📦 Cargo Specifications & Dimensions")
@@ -399,8 +396,8 @@ if page == "📝 Dispatch & Job Entry":
             # Dynamic key trick: Widget recreates itself cleanly whenever dimensions change
             cbm = st.number_input("Billed Volume (CBM) - Actual", min_value=0.0, step=0.1, value=rounded_raw_cbm, key=f"cbm_val_{rounded_raw_cbm}")
 
-    # --- SECTION 3: FINANCIALS & REAL-TIME RATES ---
-    st.subheader("💰 Financials & Real-Time Rates")
+    # --- SECTION 3: FINANCIALS & COMMERCIAL TERMS ---
+    st.subheader("💰 Financials & Commercial Terms")
     with st.container(border=True):
         
         # --- Dynamic Currency Switcher ---
@@ -412,49 +409,53 @@ if page == "📝 Dispatch & Job Entry":
             if currency_mode == "INR (₹)":
                 fx_rate = st.number_input("Live USD→INR Exchange Rate", min_value=1.0, value=95.80, step=0.10)
         
-        # --- Global Standard Base Rates (USD) ---
-        chargeable_cbm = max(cbm, gross_weight / 1000.0)
-        
-        if transport_mode == "Sea RO-RO":
-            base_ocean = cbm * 189.0
-            base_origin = 700.0
-        elif transport_mode == "Sea 40' Flat Rack":
-            base_ocean = 18833.0 * qty
-            base_origin = 1611.0 * qty
-        elif transport_mode == "Sea LCL":
-            # Revenue Ton (W/M) pricing standard
-            base_ocean = chargeable_cbm * 120.0
-            base_origin = 250.0 + (chargeable_cbm * 15.0)
-        elif transport_mode == "Sea FCL":
-            # FCL standard unit container pricing
-            base_ocean = 4500.0 * qty
-            base_origin = 500.0 * qty
-        elif transport_mode == "Air":
-            # Air volumetric weight standard (1 CBM = 167 KGs)
-            vol_kg = cbm * 167.0
-            chargeable_kg = max(gross_weight, vol_kg)
-            base_ocean = chargeable_kg * 4.50
-            base_origin = 300.0
-        else:
-            base_ocean = 6500.0
-            base_origin = 700.0
-            
-        # Apply FX Rate dynamically
-        est_ocean = float(round(base_ocean * fx_rate, 2))
-        est_origin = float(round(base_origin * fx_rate, 2))
-        fob_default = float(round(150000.0 * fx_rate, 2))
-        
         col_f1, col_f2 = st.columns(2)
+        
         with col_f1:
+            st.markdown("**Commercial Routing & Value**")
+            transport_mode = st.selectbox("Transport Mode", ["Sea RO-RO", "Sea 40' Flat Rack", "Sea FCL", "Sea LCL", "Air"])
+            incoterms = st.selectbox("Incoterms", ["CIF", "CFR", "FOB", "EXW"])
+            
             lbl_curr = "INR" if currency_mode == "INR (₹)" else "USD"
+            fob_default = float(round(150000.0 * fx_rate, 2))
             fob_val_input = st.number_input(f"FOB Value ({lbl_curr})", min_value=0.0, step=100.0, value=fob_default)
             
         with col_f2:
+            st.markdown("**Freight & Handling Adjustments**")
+            
+            # --- Global Standard Base Rates (USD) ---
+            chargeable_cbm = max(cbm, gross_weight / 1000.0)
+            
+            if transport_mode == "Sea RO-RO":
+                base_ocean = cbm * 189.0
+                base_origin = 700.0
+            elif transport_mode == "Sea 40' Flat Rack":
+                base_ocean = 18833.0 * qty
+                base_origin = 1611.0 * qty
+            elif transport_mode == "Sea LCL":
+                base_ocean = chargeable_cbm * 120.0
+                base_origin = 250.0 + (chargeable_cbm * 15.0)
+            elif transport_mode == "Sea FCL":
+                base_ocean = 4500.0 * qty
+                base_origin = 500.0 * qty
+            elif transport_mode == "Air":
+                vol_kg = cbm * 167.0
+                chargeable_kg = max(gross_weight, vol_kg)
+                base_ocean = chargeable_kg * 4.50
+                base_origin = 300.0
+            else:
+                base_ocean = 6500.0
+                base_origin = 700.0
+                
+            # Apply FX Rate dynamically
+            est_ocean = float(round(base_ocean * fx_rate, 2))
+            est_origin = float(round(base_origin * fx_rate, 2))
+            
             r_c1, r_c2 = st.columns(2)
             with r_c1:
-                freight_cost_input = st.number_input(f"Ocean Freight ({lbl_curr}) - Actual", value=est_ocean, key=f"of_{est_ocean}")
+                freight_cost_input = st.number_input(f"Ocean Freight ({lbl_curr})", value=est_ocean, key=f"of_{est_ocean}")
             with r_c2:
-                origin_handling_input = st.number_input(f"Origin Handling ({lbl_curr}) - Actual", value=est_origin, key=f"oh_{est_origin}")
+                origin_handling_input = st.number_input(f"Origin Handling ({lbl_curr})", value=est_origin, key=f"oh_{est_origin}")
 
         # Normalize back to USD for core Database insertion to maintain global integrity
         db_fob = fob_val_input / fx_rate if currency_mode == "INR (₹)" else fob_val_input
@@ -863,7 +864,7 @@ elif page == "📂 Job Workspace & Checklist":
         # ----- Generate More (optional docs: DDP Quotation, Document Handover, Tax Invoice, Foreign Remittance) -----
         with sub_more:
             st.caption(
-                "These aren't generated automatically for every job — DDP Quotation happens before "
+                "These arent generated automatically for every job — DDP Quotation happens before "
                 "booking, and not every job needs a Tax Invoice or remittance letter yet. Fill in the "
                 "fields relevant to the document you need and generate it on demand."
             )
