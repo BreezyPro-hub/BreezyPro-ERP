@@ -52,7 +52,7 @@ section[data-testid="stSidebar"] div[role="radiogroup"] label {
     padding: 0.75rem 0.6rem !important;
     margin-bottom: 0.35rem !important;
     border-radius: 10px !important;
-    min-height: 44px;
+    min-height: 44px;               
     display: flex !important;
     align-items: center !important;
     transition: background-color 0.15s ease;
@@ -68,22 +68,22 @@ section[data-testid="stSidebar"] div[role="radiogroup"] label p {
     line-height: 1.5 !important;
 }
 
-/* Make the sidebar itself a touch wider so bolder text doesn't wrap awkwardly */
+/* Make the sidebar itself a touch wider */
 section[data-testid="stSidebar"] {
     min-width: 280px !important;
 }
 
-/* On narrow/mobile screens, Streamlit's sidebar becomes an overlay drawer */
+/* On narrow/mobile screens */
 @media (max-width: 640px) {
     section[data-testid="stSidebar"] div[role="radiogroup"] label p {
         font-size: 1.05rem !important;
     }
     section[data-testid="stSidebar"] div[role="radiogroup"] label {
-        min-height: 48px;
+        min-height: 48px;           
     }
 }
 
-/* ---------- App-wide readability (main content area, all pages) ---------- */
+/* ---------- App-wide readability ---------- */
 div[data-testid="stWidgetLabel"] p {
     font-size: 1rem !important;
     font-weight: 600 !important;
@@ -112,7 +112,7 @@ div[data-baseweb="select"] * {
     font-size: 1.05rem !important;
     font-weight: 600 !important;
     padding: 0.6rem 1.1rem !important;
-    min-height: 44px;
+    min-height: 44px;               
 }
 
 button[data-baseweb="tab"] p {
@@ -126,9 +126,8 @@ h3, .stMarkdown strong {
 </style>
 """, unsafe_allow_html=True)
 
-# --- SECRETS (Streamlit secrets → env vars → never hardcode in source) ---
+# --- SECRETS (Streamlit secrets → env vars) ---
 def _secret(key: str, default: str = "") -> str:
-    """Read from st.secrets first, then environment variables."""
     try:
         if key in st.secrets:
             return str(st.secrets[key])
@@ -190,7 +189,6 @@ supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
 
 # --- ROBUST PDF & HTML GENERATION LOGIC ---
 def generate_export_documents(job_number: str):
-    """Build Export Invoice + Packing List PDFs using the GS/Hema export layout (ReportLab)."""
     from pdf_templates import render_invoice_pdf, render_packing_pdf
 
     candidates = [job_number]
@@ -290,7 +288,6 @@ if page == "📝 Dispatch & Job Entry":
     st.markdown("Log new export movements and enforce statutory compliance rules.")
     st.divider()
 
-    # Full 22-country rules loaded from Phase-1 engine
     all_countries = list_countries()
     compliance_db = {}
     for c in all_countries:
@@ -391,31 +388,72 @@ if page == "📝 Dispatch & Job Entry":
             h = d3.number_input("H", min_value=0.0, value=3.91)
             
             raw_cbm = (l * w * h * qty) if dim_unit == "Meters" else ((l * w * h * qty) / 1000000)
-            cbm = st.number_input("Billed Volume (CBM)", min_value=0.0, step=0.1, value=float(round(raw_cbm, 2)))
+            rounded_raw_cbm = float(round(raw_cbm, 2))
+            
+            # Dynamic key trick: Widget recreates itself cleanly whenever dimensions change
+            cbm = st.number_input("Billed Volume (CBM) - Actual", min_value=0.0, step=0.1, value=rounded_raw_cbm, key=f"cbm_val_{rounded_raw_cbm}")
 
-    # --- SECTION 3: FINANCIALS & RATES ---
+    # --- SECTION 3: FINANCIALS & REAL-TIME RATES ---
     st.subheader("💰 Financials & Real-Time Rates")
     with st.container(border=True):
+        
+        # --- Dynamic Currency Switcher ---
+        curr_c1, curr_c2, _ = st.columns([2, 2, 4])
+        with curr_c1:
+            currency_mode = st.radio("Display Currency", ["USD ($)", "INR (₹)"], horizontal=True)
+        with curr_c2:
+            fx_rate = 1.0
+            if currency_mode == "INR (₹)":
+                fx_rate = st.number_input("Live USD→INR Exchange Rate", min_value=1.0, value=95.80, step=0.10)
+        
+        # --- Global Standard Base Rates (USD) ---
+        chargeable_cbm = max(cbm, gross_weight / 1000.0)
+        
+        if transport_mode == "Sea RO-RO":
+            base_ocean = cbm * 189.0
+            base_origin = 700.0
+        elif transport_mode == "Sea 40' Flat Rack":
+            base_ocean = 18833.0 * qty
+            base_origin = 1611.0 * qty
+        elif transport_mode == "Sea LCL":
+            # Revenue Ton (W/M) pricing standard
+            base_ocean = chargeable_cbm * 120.0
+            base_origin = 250.0 + (chargeable_cbm * 15.0)
+        elif transport_mode == "Sea FCL":
+            # FCL standard unit container pricing
+            base_ocean = 4500.0 * qty
+            base_origin = 500.0 * qty
+        elif transport_mode == "Air":
+            # Air volumetric weight standard (1 CBM = 167 KGs)
+            vol_kg = cbm * 167.0
+            chargeable_kg = max(gross_weight, vol_kg)
+            base_ocean = chargeable_kg * 4.50
+            base_origin = 300.0
+        else:
+            base_ocean = 6500.0
+            base_origin = 700.0
+            
+        # Apply FX Rate dynamically
+        est_ocean = float(round(base_ocean * fx_rate, 2))
+        est_origin = float(round(base_origin * fx_rate, 2))
+        fob_default = float(round(150000.0 * fx_rate, 2))
+        
         col_f1, col_f2 = st.columns(2)
         with col_f1:
-            fob_value = st.number_input("FOB Value (USD)", min_value=0.0, step=100.0, value=150000.0)
+            lbl_curr = "INR" if currency_mode == "INR (₹)" else "USD"
+            fob_val_input = st.number_input(f"FOB Value ({lbl_curr})", min_value=0.0, step=100.0, value=fob_default)
             
         with col_f2:
-            if transport_mode == "Sea RO-RO":
-                est_ocean = float(round(189.0 * cbm, 2))
-                est_origin = 700.0
-            elif transport_mode == "Sea 40' Flat Rack":
-                est_ocean = 18833.0
-                est_origin = 1611.0
-            else:
-                est_ocean = 6500.0
-                est_origin = 700.0
-                
             r_c1, r_c2 = st.columns(2)
             with r_c1:
-                freight_cost = st.number_input("Ocean Freight (USD) - Actual", value=est_ocean)
+                freight_cost_input = st.number_input(f"Ocean Freight ({lbl_curr}) - Actual", value=est_ocean, key=f"of_{est_ocean}")
             with r_c2:
-                origin_handling = st.number_input("Origin Handling (USD) - Actual", value=est_origin)
+                origin_handling_input = st.number_input(f"Origin Handling ({lbl_curr}) - Actual", value=est_origin, key=f"oh_{est_origin}")
+
+        # Normalize back to USD for core Database insertion to maintain global integrity
+        db_fob = fob_val_input / fx_rate if currency_mode == "INR (₹)" else fob_val_input
+        db_freight = freight_cost_input / fx_rate if currency_mode == "INR (₹)" else freight_cost_input
+        db_origin = origin_handling_input / fx_rate if currency_mode == "INR (₹)" else origin_handling_input
 
     st.markdown("<br>", unsafe_allow_html=True)
     submitted = st.button("💾 Save Freight Job & Run Compliance Check", type="primary", use_container_width=True)
@@ -459,7 +497,7 @@ if page == "📝 Dispatch & Job Entry":
                 "origin": origin, "pol": pol, "pod": pod, "package_type": package_type, 
                 "gross_weight": gross_weight, "net_weight": net_weight, "cbm": cbm,
                 "incoterms": incoterms, "hs_code": hs_code, 
-                "fob_value": fob_value, "freight_cost": freight_cost, "fdi_number": fdi_val
+                "fob_value": db_fob, "freight_cost": db_freight, "fdi_number": fdi_val
             }
             
             try:
@@ -488,9 +526,9 @@ if page == "📝 Dispatch & Job Entry":
                     "gross_weight": f"{gross_weight:,.1f}",
                     "net_weight": f"{net_weight:,.1f}",
                     "cbm": f"{cbm:,.1f}",
-                    "fob_value": fob_value,
-                    "freight_cost": freight_cost,
-                    "origin_handling": origin_handling, 
+                    "fob_value": db_fob,
+                    "freight_cost": db_freight,
+                    "origin_handling": db_origin, 
                 }
                 try:
                     result = create_job_and_docs(
@@ -720,8 +758,8 @@ elif page == "📂 Job Workspace & Checklist":
             with c1:
                 st.markdown("**Country profile**")
                 st.write(f"Complexity: **{view.get('complexity') or '—'}**")
-                st.write(f"Ports: {view.get('ports') or '—'}")
-                st.write(f"Language: {view.get('languages') or '—'}")
+                st.write(f"Ports: {view.get('ports') or '—'}**")
+                st.write(f"Language: {view.get('languages') or '—'}**")
             with c2:
                 st.markdown("**Phase snapshot**")
                 for phase in view["phases"]:
