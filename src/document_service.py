@@ -83,6 +83,22 @@ def build_payload(job: Dict[str, Any], entity: str) -> Dict[str, Any]:
         "lut_no": job.get("lut_no") or "",
         "amount_in_words": job.get("amount_in_words") or "",
         "line_item_notes": job.get("line_item_notes") or "",
+        "fx_rate": job.get("fx_rate") or job.get("exchange_rate") or 109.80,
+        "profit_margin_pct": job.get("profit_margin_pct") or 10,
+        "purchase_chassis": job.get("purchase_chassis") or 0,
+        "purchase_compressor": job.get("purchase_compressor") or 0,
+        "purchase_fabrication": job.get("purchase_fabrication") or 0,
+        "purchase_spares": job.get("purchase_spares") or 0,
+        "chassis_number": job.get("chassis_number") or "",
+        "engine_number": job.get("engine_number") or "",
+        "valuation_exporter": job.get("valuation_exporter") or job.get("exporter_name") or "",
+        "valuation_gstin": job.get("valuation_gstin") or "",
+        "valuation_address": job.get("valuation_address") or "",
+        "valuation_signatory": job.get("valuation_signatory") or "",
+        "valuation_designation": job.get("valuation_designation") or "DIRECTOR",
+        "valuation_tagline": job.get("valuation_tagline") or "",
+        "valuation_phone": job.get("valuation_phone") or "",
+        "valuation_email": job.get("valuation_email") or "",
 
         # optional buyer / BL fields (can be filled later)
         "consignee_name": job.get("consignee_name") or job.get("buyer_name") or "Consignee",
@@ -124,7 +140,7 @@ def create_job_and_docs(
         docs_to_generate = [
             ("Commercial_Invoice.docx", "A_Pre_Shipment", "Export_Invoice"),
             ("Packing_List.docx", "A_Pre_Shipment", "Export_Packing_List"),
-            ("Export_Valuation.docx", "A_Pre_Shipment", "Export_Valuation"),
+            ("Export_Valuation_WIP.docx", "A_Pre_Shipment", "Export_Valuation"),
             ("Covering_Letter.docx", "C_Post_Shipment_Bank_Buyer", "Covering_Letter"),
         ]
 
@@ -150,12 +166,11 @@ def create_job_and_docs(
                 filled = fill_export_packing_list(payload, xlsx_path)
                 pdf_path = phase_dir / f"{base_fn}.pdf"
                 render_packing_pdf(payload, pdf_path)
-            elif "Export_Valuation" in template_name or "Export_Valuation" in base_name:
-                from docx_export import fill_export_valuation, render_valuation_pdf
-                # Stays .docx per instruction — converted to PDF via LibreOffice if available.
-                docx_path = phase_dir / f"{base_fn}.docx"
-                filled = fill_export_valuation(payload, docx_path)
-                pdf_path = render_valuation_pdf(docx_path, phase_dir)
+            elif "Valuation" in template_name or "Valuation" in base_name:
+                from valuation_export import generate_valuation_pack
+                pack = generate_valuation_pack(payload, phase_dir, base_fn)
+                filled = pack.get("xlsx") or pack.get("docx")
+                pdf_path = Path(pack["pdf"]) if pack.get("pdf") else None
             elif "DDP_Quotation" in template_name or "DDP_Quotation" in base_name:
                 from letter_docs_export import fill_ddp_quotation
                 xlsx_path = phase_dir / f"{base_fn}.xlsx"
