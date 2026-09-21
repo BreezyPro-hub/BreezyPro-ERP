@@ -34,10 +34,9 @@ except ImportError:
 # --- PAGE CONFIGURATION ---
 st.set_page_config(page_title="BreezyPro Logistics ERP", layout="wide")
 
-# --- SIDEBAR NAV STYLING (bigger, bolder, mobile-friendly touch targets) ---
+# --- SIDEBAR NAV STYLING ---
 st.markdown("""
 <style>
-/* "Navigate" widget label above the radio options */
 section[data-testid="stSidebar"] div[data-testid="stWidgetLabel"] p {
     font-size: 1.15rem !important;
     font-weight: 800 !important;
@@ -47,7 +46,6 @@ section[data-testid="stSidebar"] div[data-testid="stWidgetLabel"] p {
     margin-bottom: 0.5rem !important;
 }
 
-/* Each navigation option row */
 section[data-testid="stSidebar"] div[role="radiogroup"] label {
     padding: 0.75rem 0.6rem !important;
     margin-bottom: 0.35rem !important;
@@ -61,19 +59,16 @@ section[data-testid="stSidebar"] div[role="radiogroup"] label:hover {
     background-color: rgba(255, 75, 75, 0.08);
 }
 
-/* The option text itself */
 section[data-testid="stSidebar"] div[role="radiogroup"] label p {
     font-size: 1.1rem !important;
     font-weight: 700 !important;
     line-height: 1.5 !important;
 }
 
-/* Make the sidebar itself a touch wider */
 section[data-testid="stSidebar"] {
     min-width: 280px !important;
 }
 
-/* On narrow/mobile screens */
 @media (max-width: 640px) {
     section[data-testid="stSidebar"] div[role="radiogroup"] label p {
         font-size: 1.05rem !important;
@@ -83,7 +78,6 @@ section[data-testid="stSidebar"] {
     }
 }
 
-/* ---------- App-wide readability ---------- */
 div[data-testid="stWidgetLabel"] p {
     font-size: 1rem !important;
     font-weight: 600 !important;
@@ -392,15 +386,12 @@ if page == "📝 Dispatch & Job Entry":
                 raw_cbm = (l * w * h * qty) / 61023.744
                 
             rounded_raw_cbm = float(round(raw_cbm, 2))
-            
-            # Dynamic key trick: Widget recreates itself cleanly whenever dimensions change
             cbm = st.number_input("Billed Volume (CBM) - Actual", min_value=0.0, step=0.1, value=rounded_raw_cbm, key=f"cbm_val_{rounded_raw_cbm}")
 
     # --- SECTION 3: FINANCIALS & COMMERCIAL TERMS ---
     st.subheader("💰 Financials & Commercial Terms")
     with st.container(border=True):
         
-        # --- Dynamic Currency Switcher ---
         curr_c1, curr_c2, _ = st.columns([2, 2, 4])
         with curr_c1:
             currency_mode = st.radio("Display Currency", ["USD ($)", "INR (₹)"], horizontal=True)
@@ -423,7 +414,6 @@ if page == "📝 Dispatch & Job Entry":
         with col_f2:
             st.markdown("**Freight & Handling Adjustments**")
             
-            # --- Global Standard Base Rates (USD) ---
             chargeable_cbm = max(cbm, gross_weight / 1000.0)
             
             if transport_mode == "Sea RO-RO":
@@ -447,7 +437,6 @@ if page == "📝 Dispatch & Job Entry":
                 base_ocean = 6500.0
                 base_origin = 700.0
                 
-            # Apply FX Rate dynamically
             est_ocean = float(round(base_ocean * fx_rate, 2))
             est_origin = float(round(base_origin * fx_rate, 2))
             
@@ -457,7 +446,6 @@ if page == "📝 Dispatch & Job Entry":
             with r_c2:
                 origin_handling_input = st.number_input(f"Origin Handling ({lbl_curr})", value=est_origin, key=f"oh_{est_origin}")
 
-        # Normalize back to USD for core Database insertion to maintain global integrity
         db_fob = fob_val_input / fx_rate if currency_mode == "INR (₹)" else fob_val_input
         db_freight = freight_cost_input / fx_rate if currency_mode == "INR (₹)" else freight_cost_input
         db_origin = origin_handling_input / fx_rate if currency_mode == "INR (₹)" else origin_handling_input
@@ -562,7 +550,7 @@ if page == "📝 Dispatch & Job Entry":
                 st.error(f"Database error: {e}")
 
 
-# --- PAGE 2: JOB LEDGER & STATUS (Professional Row-Level Ledger) ---
+# --- PAGE 2: JOB LEDGER & STATUS ---
 elif page == "📊 Job Ledger & Status":
     st.subheader("📊 Operational Job Ledger & Status Tracking")
     st.markdown("Filter jobs below, then **select a job** to open its detail panel.")
@@ -609,7 +597,6 @@ elif page == "📊 Job Ledger & Status":
             if entity_filter != "All Entities":
                 display_df = display_df[display_df['entity'] == entity_filter]
 
-            # Compact table for overview
             formatted_df = display_df[[
                 'job_number', 'Status', 'entity', 'job_date', 'origin', 
                 'pod', 'gross_weight', 'net_weight', 'cbm', 'fob_value', 'incoterms'
@@ -658,7 +645,6 @@ elif page == "📊 Job Ledger & Status":
                         cargo = row.get('cargo_description') or "—"
                         st.markdown(f"**Commodity:** {cargo}")
 
-                        # Link to docs if folder exists
                         folder_jobs = {j['job_number'].replace('/', '-'): j for j in list_jobs()}
                         safe_key = str(row['job_number']).replace('/', '-')
                         matched = folder_jobs.get(safe_key)
@@ -671,9 +657,33 @@ elif page == "📊 Job Ledger & Status":
         st.warning(f"Could not load job ledger table: {e}")
 
 
-# --- PAGE 3: GENERATE DOCUMENTS, DOWNLOAD & EMAIL ---
+# --- PAGE 3: GENERATE DOCUMENTS & MASTER TEMPLATES ---
 elif page == "📄 Export Document Generator":
     st.markdown("Generate **Export Invoice** and **Export Packing List** (standard India export layout) from job data.")
+    
+    # --- DOWNLOAD RAW TEMPLATES ---
+    with st.expander("📥 Download Blank Master Templates", expanded=False):
+        st.caption("Download the raw Excel templates to calculate manual quotes outside the system.")
+        t_c1, t_c2 = st.columns(2)
+        
+        template_dir = ERP_ROOT.parent / "00_Masters" / "Templates" / "Common"
+        fr_file = template_dir / "DDP(FR)_SHIVAN_SKYWIN_ABJCI_AUGUST2026_V1_2.xlsx"
+        roro_file = template_dir / "DDP(RORO)-SHIVAN_SKYWIN-RORO-CIABJ-2026-SEP_V1.xlsx"
+        
+        with t_c1:
+            if roro_file.exists():
+                with open(roro_file, "rb") as f:
+                    st.download_button("🚢 Download DDP (RO-RO) Template", f, file_name=roro_file.name, mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", use_container_width=True)
+            else:
+                st.button("🚢 DDP (RO-RO) Template Missing", disabled=True, use_container_width=True)
+                
+        with t_c2:
+            if fr_file.exists():
+                with open(fr_file, "rb") as f:
+                    st.download_button("🏗️ Download DDP (Flat Rack) Template", f, file_name=fr_file.name, mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", use_container_width=True)
+            else:
+                st.button("🏗️ DDP (Flat Rack) Template Missing", disabled=True, use_container_width=True)
+
     st.divider()
 
     col_input, _ = st.columns([1, 1])
@@ -748,7 +758,6 @@ elif page == "📂 Job Workspace & Checklist":
         view = build_checklist_view(country, root)
         s = view["summary"]
 
-        # Compact header strip
         h1, h2, h3, h4 = st.columns([2, 1, 1, 1])
         with h1:
             st.markdown(f"### `{job['job_number']}`")
@@ -861,17 +870,18 @@ elif page == "📂 Job Workspace & Checklist":
                             update_item_status(root, phase_key, d["num"], new_st)
                             st.rerun()
 
-        # ----- Generate More (optional docs: DDP Quotation, Document Handover, Tax Invoice, Foreign Remittance) -----
+        # ----- Generate More -----
         with sub_more:
             st.caption(
-                "These arent generated automatically for every job — DDP Quotation happens before "
+                "These aren't generated automatically for every job — DDP Quotation happens before "
                 "booking, and not every job needs a Tax Invoice or remittance letter yet. Fill in the "
                 "fields relevant to the document you need and generate it on demand."
             )
 
+            # Explicit list to replace the old radio button
             doc_choice = st.selectbox(
                 "Document to generate",
-                ["DDP Quotation", "Document Handover Letter", "Tax Invoice", "Foreign Remittance"],
+                ["DDP Quotation (RO-RO)", "DDP Quotation (Flat Rack)", "Document Handover Letter", "Tax Invoice", "Foreign Remittance"],
                 key="more_doc_choice",
             )
 
@@ -882,9 +892,8 @@ elif page == "📂 Job Workspace & Checklist":
 
                 extra: dict = {}
 
-                if doc_choice == "DDP Quotation":
-                    m_mode = st.radio("Quotation type", ["FR (Ocean Freight)", "RORO"], key="more_ddp_mode")
-                    extra["ddp_mode"] = "RORO" if "RORO" in m_mode else "FR"
+                if "DDP Quotation" in doc_choice:
+                    extra["ddp_mode"] = "RORO" if "RO-RO" in doc_choice else "FR"
                     st.info(
                         "Everything except the rate/pricing table fills automatically. The pricing "
                         "table itself (13 line items across USD/EUR/INR) is left blank in the generated "
@@ -953,7 +962,8 @@ elif page == "📂 Job Workspace & Checklist":
                     job_data.update(extra)
 
                 doc_type_map = {
-                    "DDP Quotation": "ddp_quotation",
+                    "DDP Quotation (RO-RO)": "ddp_quotation",
+                    "DDP Quotation (Flat Rack)": "ddp_quotation",
                     "Document Handover Letter": "document_handover",
                     "Tax Invoice": "tax_invoice",
                     "Foreign Remittance": "foreign_remittance",
