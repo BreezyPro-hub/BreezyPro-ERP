@@ -380,14 +380,20 @@ if page == "📝 Dispatch & Job Entry":
             with dim_col1:
                 qty = st.number_input("Quantity", min_value=1, value=1)
             with dim_col2:
-                dim_unit = st.selectbox("Unit", ["Meters", "Centimeters"])
+                dim_unit = st.selectbox("Unit", ["Meters", "Centimeters", "Inches"])
                 
             d1, d2, d3 = st.columns(3)
             l = d1.number_input("L", min_value=0.0, value=11.16)
             w = d2.number_input("W", min_value=0.0, value=2.56)
             h = d3.number_input("H", min_value=0.0, value=3.91)
             
-            raw_cbm = (l * w * h * qty) if dim_unit == "Meters" else ((l * w * h * qty) / 1000000)
+            if dim_unit == "Meters":
+                raw_cbm = l * w * h * qty
+            elif dim_unit == "Centimeters":
+                raw_cbm = (l * w * h * qty) / 1000000.0
+            else:
+                raw_cbm = (l * w * h * qty) / 61023.744
+                
             rounded_raw_cbm = float(round(raw_cbm, 2))
             
             # Dynamic key trick: Widget recreates itself cleanly whenever dimensions change
