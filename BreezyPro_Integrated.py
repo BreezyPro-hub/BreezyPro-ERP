@@ -52,7 +52,7 @@ section[data-testid="stSidebar"] div[role="radiogroup"] label {
     padding: 0.75rem 0.6rem !important;
     margin-bottom: 0.35rem !important;
     border-radius: 10px !important;
-    min-height: 44px;               /* comfortable tap target on touch screens */
+    min-height: 44px;
     display: flex !important;
     align-items: center !important;
     transition: background-color 0.15s ease;
@@ -73,39 +73,32 @@ section[data-testid="stSidebar"] {
     min-width: 280px !important;
 }
 
-/* On narrow/mobile screens, Streamlit's sidebar becomes an overlay drawer —
-   keep the same sizing there so it stays legible rather than shrinking back down */
+/* On narrow/mobile screens, Streamlit's sidebar becomes an overlay drawer */
 @media (max-width: 640px) {
     section[data-testid="stSidebar"] div[role="radiogroup"] label p {
         font-size: 1.05rem !important;
     }
     section[data-testid="stSidebar"] div[role="radiogroup"] label {
-        min-height: 48px;           /* slightly larger target on touch devices */
+        min-height: 48px;
     }
 }
 
 /* ---------- App-wide readability (main content area, all pages) ---------- */
-
-/* Form/input field labels — e.g. "Job Reference", "Destination Country" */
 div[data-testid="stWidgetLabel"] p {
     font-size: 1rem !important;
     font-weight: 600 !important;
 }
 
-/* Body text inside markdown blocks (page intros, captions-as-markdown, etc.) */
 .stMarkdown p {
     font-size: 1.05rem !important;
     line-height: 1.65 !important;
 }
 
-/* Streamlit captions (muted helper text) — nudged up slightly, kept lighter-weight
-   so it still reads as secondary info rather than competing with body text */
 [data-testid="stCaptionContainer"] p {
     font-size: 0.95rem !important;
     line-height: 1.5 !important;
 }
 
-/* Text/number input and selectbox values */
 .stTextInput input,
 .stNumberInput input,
 .stTextArea textarea,
@@ -113,23 +106,20 @@ div[data-baseweb="select"] * {
     font-size: 1rem !important;
 }
 
-/* Buttons — primary actions like "Save Freight Job", "Generate Document" */
 .stButton button,
 .stFormSubmitButton button,
 .stDownloadButton button {
     font-size: 1.05rem !important;
     font-weight: 600 !important;
     padding: 0.6rem 1.1rem !important;
-    min-height: 44px;               /* comfortable tap target on mobile here too */
+    min-height: 44px;
 }
 
-/* Sub-tabs within a page (Overview / Documents / Checklist / Generate More) */
 button[data-baseweb="tab"] p {
     font-size: 1.02rem !important;
     font-weight: 600 !important;
 }
 
-/* Section headers written as st.subheader / st.markdown("**bold**") */
 h3, .stMarkdown strong {
     font-weight: 700 !important;
 }
@@ -302,7 +292,6 @@ if page == "📝 Dispatch & Job Entry":
 
     # Full 22-country rules loaded from Phase-1 engine
     all_countries = list_countries()
-    # Lightweight compliance hints for the form (full checklist shown after save)
     compliance_db = {}
     for c in all_countries:
         rules = get_country(c) or {}
@@ -332,103 +321,103 @@ if page == "📝 Dispatch & Job Entry":
         "Custom/Other"
     ]
 
- # --- SECTION 1: ROUTING & COMPLIANCE ---
-st.subheader("📍 Routing & Statutory Compliance")
-with st.container(border=True):
-    col_r1, col_r2 = st.columns(2)
-    with col_r1:
-        job_number = st.text_input("Job Reference (e.g., 03EXAF/2026-27)")
-        entity = st.selectbox("Operating Entity", ["ArkEx", "BreezyPro"])
-        job_status = st.selectbox("Job Lifecycle Status", ["Draft", "Finalized", "Completed"])
-        job_date = st.date_input("Job Date")
-        origin = st.text_input("Origin", value="Thiruchengode, India")
-        pol = st.selectbox("Port of Loading", ["Kamarajar / Ennore", "Chennai", "Mumbai"])
-        
-    with col_r2:
-        country_list = sorted(compliance_db.keys()) + ["Other"]
-        dest_country = st.selectbox("Destination Country", country_list)
-        
-        statutory_cert, statutory_license, tracking_note = None, None, None
-        rules = {}
-        
-        if dest_country != "Other":
-            rules = compliance_db[dest_country]
-            pod = st.selectbox("Port of Discharge", rules["ports"])
-            st.info(f"**Compliance Alert:** {rules['risk']}")
+    # --- SECTION 1: ROUTING & COMPLIANCE ---
+    st.subheader("📍 Routing & Statutory Compliance")
+    with st.container(border=True):
+        col_r1, col_r2 = st.columns(2)
+        with col_r1:
+            job_number = st.text_input("Job Reference (e.g., 03EXAF/2026-27)")
+            entity = st.selectbox("Operating Entity", ["ArkEx", "BreezyPro"])
+            job_status = st.selectbox("Job Lifecycle Status", ["Draft", "Finalized", "Completed"])
+            job_date = st.date_input("Job Date")
+            origin = st.text_input("Origin", value="Thiruchengode, India")
+            pol = st.selectbox("Port of Loading", ["Kamarajar / Ennore", "Chennai", "Mumbai"])
             
-            if rules["cert"]:
-                statutory_cert = st.text_input(f"Required Certificate: {rules['cert']}")
-            if rules["license"]:
-                statutory_license = st.text_input(f"Required License/Permit: {rules['license']}")
-            if rules["tracking"]:
-                tracking_note = st.text_input(f"Cargo Tracking Note: {rules['tracking']}")
-        else:
-            pod = st.text_input("Enter Port of Discharge")
-            statutory_license = st.text_input("Import License / FDI Number")
+        with col_r2:
+            country_list = sorted(compliance_db.keys()) + ["Other"]
+            dest_country = st.selectbox("Destination Country", country_list)
             
-        transport_mode = st.selectbox("Transport Mode", ["Sea RO-RO", "Sea 40' Flat Rack", "Sea FCL", "Sea LCL", "Air"])
-        incoterms = st.selectbox("Incoterms", ["CIF", "CFR", "FOB", "EXW"])
-
-# --- SECTION 2: CARGO SPECIFICATIONS & DIMENSIONS ---
-st.subheader("📦 Cargo Specifications & Dimensions")
-with st.container(border=True):
-    col_c1, col_c2 = st.columns(2)
-    with col_c1:
-        cargo_desc = st.text_area("Commodity", value="Truck-mounted borehole drilling rigs and accessories", height=110)
-        selected_hs = st.selectbox("HS Code", hs_code_list)
-        if selected_hs == "Custom/Other":
-            hs_code = st.text_input("Enter Custom HS Code")
-        else:
-            hs_code = selected_hs.split(" - ")[0] 
-        package_type = st.selectbox("Package Type", ["Units", "Wooden Crates", "Pallets", "Containers"])
-        
-        wt_c1, wt_c2 = st.columns(2)
-        with wt_c1:
-            gross_weight = st.number_input("Gross Weight (KGs)", min_value=0.0, step=0.1, value=25000.0)
-        with wt_c2:
-            net_weight = st.number_input("Net Weight (KGs)", min_value=0.0, step=0.1, value=23000.0)
-
-    with col_c2:
-        st.markdown("**CBM Calculator**")
-        dim_col1, dim_col2 = st.columns(2)
-        with dim_col1:
-            qty = st.number_input("Quantity", min_value=1, value=1)
-        with dim_col2:
-            dim_unit = st.selectbox("Unit", ["Meters", "Centimeters"])
+            statutory_cert, statutory_license, tracking_note = None, None, None
+            rules = {}
             
-        d1, d2, d3 = st.columns(3)
-        l = d1.number_input("L", min_value=0.0, value=11.16)
-        w = d2.number_input("W", min_value=0.0, value=2.56)
-        h = d3.number_input("H", min_value=0.0, value=3.91)
-        
-        raw_cbm = (l * w * h * qty) if dim_unit == "Meters" else ((l * w * h * qty) / 1000000)
-        cbm = st.number_input("Billed Volume (CBM)", min_value=0.0, step=0.1, value=float(round(raw_cbm, 2)))
+            if dest_country != "Other":
+                rules = compliance_db[dest_country]
+                pod = st.selectbox("Port of Discharge", rules["ports"])
+                st.info(f"**Compliance Alert:** {rules['risk']}")
+                
+                if rules["cert"]:
+                    statutory_cert = st.text_input(f"Required Certificate: {rules['cert']}")
+                if rules["license"]:
+                    statutory_license = st.text_input(f"Required License/Permit: {rules['license']}")
+                if rules["tracking"]:
+                    tracking_note = st.text_input(f"Cargo Tracking Note: {rules['tracking']}")
+            else:
+                pod = st.text_input("Enter Port of Discharge")
+                statutory_license = st.text_input("Import License / FDI Number")
+                
+            transport_mode = st.selectbox("Transport Mode", ["Sea RO-RO", "Sea 40' Flat Rack", "Sea FCL", "Sea LCL", "Air"])
+            incoterms = st.selectbox("Incoterms", ["CIF", "CFR", "FOB", "EXW"])
 
-# --- SECTION 3: FINANCIALS & RATES ---
-st.subheader("💰 Financials & Real-Time Rates")
-with st.container(border=True):
-    col_f1, col_f2 = st.columns(2)
-    with col_f1:
-        fob_value = st.number_input("FOB Value (USD)", min_value=0.0, step=100.0, value=150000.0)
-        
-    with col_f2:
-        if transport_mode == "Sea RO-RO":
-            est_ocean = float(round(189.0 * cbm, 2))
-            est_origin = 700.0
-        elif transport_mode == "Sea 40' Flat Rack":
-            est_ocean = 18833.0
-            est_origin = 1611.0
-        else:
-            est_ocean = 6500.0
-            est_origin = 700.0
+    # --- SECTION 2: CARGO SPECIFICATIONS & DIMENSIONS ---
+    st.subheader("📦 Cargo Specifications & Dimensions")
+    with st.container(border=True):
+        col_c1, col_c2 = st.columns(2)
+        with col_c1:
+            cargo_desc = st.text_area("Commodity", value="Truck-mounted borehole drilling rigs and accessories", height=110)
+            selected_hs = st.selectbox("HS Code", hs_code_list)
+            if selected_hs == "Custom/Other":
+                hs_code = st.text_input("Enter Custom HS Code")
+            else:
+                hs_code = selected_hs.split(" - ")[0] 
+            package_type = st.selectbox("Package Type", ["Units", "Wooden Crates", "Pallets", "Containers"])
             
-        r_c1, r_c2 = st.columns(2)
-        with r_c1:
-            freight_cost = st.number_input("Ocean Freight (USD) - Actual", value=est_ocean)
-        with r_c2:
-            origin_handling = st.number_input("Origin Handling (USD) - Actual", value=est_origin)
+            wt_c1, wt_c2 = st.columns(2)
+            with wt_c1:
+                gross_weight = st.number_input("Gross Weight (KGs)", min_value=0.0, step=0.1, value=25000.0)
+            with wt_c2:
+                net_weight = st.number_input("Net Weight (KGs)", min_value=0.0, step=0.1, value=23000.0)
 
-st.markdown("<br>", unsafe_allow_html=True)
+        with col_c2:
+            st.markdown("**CBM Calculator**")
+            dim_col1, dim_col2 = st.columns(2)
+            with dim_col1:
+                qty = st.number_input("Quantity", min_value=1, value=1)
+            with dim_col2:
+                dim_unit = st.selectbox("Unit", ["Meters", "Centimeters"])
+                
+            d1, d2, d3 = st.columns(3)
+            l = d1.number_input("L", min_value=0.0, value=11.16)
+            w = d2.number_input("W", min_value=0.0, value=2.56)
+            h = d3.number_input("H", min_value=0.0, value=3.91)
+            
+            raw_cbm = (l * w * h * qty) if dim_unit == "Meters" else ((l * w * h * qty) / 1000000)
+            cbm = st.number_input("Billed Volume (CBM)", min_value=0.0, step=0.1, value=float(round(raw_cbm, 2)))
+
+    # --- SECTION 3: FINANCIALS & RATES ---
+    st.subheader("💰 Financials & Real-Time Rates")
+    with st.container(border=True):
+        col_f1, col_f2 = st.columns(2)
+        with col_f1:
+            fob_value = st.number_input("FOB Value (USD)", min_value=0.0, step=100.0, value=150000.0)
+            
+        with col_f2:
+            if transport_mode == "Sea RO-RO":
+                est_ocean = float(round(189.0 * cbm, 2))
+                est_origin = 700.0
+            elif transport_mode == "Sea 40' Flat Rack":
+                est_ocean = 18833.0
+                est_origin = 1611.0
+            else:
+                est_ocean = 6500.0
+                est_origin = 700.0
+                
+            r_c1, r_c2 = st.columns(2)
+            with r_c1:
+                freight_cost = st.number_input("Ocean Freight (USD) - Actual", value=est_ocean)
+            with r_c2:
+                origin_handling = st.number_input("Origin Handling (USD) - Actual", value=est_origin)
+
+    st.markdown("<br>", unsafe_allow_html=True)
     submitted = st.button("💾 Save Freight Job & Run Compliance Check", type="primary", use_container_width=True)
 
     if submitted:
