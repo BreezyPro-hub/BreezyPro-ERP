@@ -332,10 +332,11 @@ if page == "📝 Dispatch & Job Entry":
         "Custom/Other"
     ]
 
-    col1, col2, col3 = st.columns(3)
-    
-    with col1:
-        st.subheader("General & Routing")
+ # --- SECTION 1: ROUTING & COMPLIANCE ---
+st.subheader("📍 Routing & Statutory Compliance")
+with st.container(border=True):
+    col_r1, col_r2 = st.columns(2)
+    with col_r1:
         job_number = st.text_input("Job Reference (e.g., 03EXAF/2026-27)")
         entity = st.selectbox("Operating Entity", ["ArkEx", "BreezyPro"])
         job_status = st.selectbox("Job Lifecycle Status", ["Draft", "Finalized", "Completed"])
@@ -343,8 +344,7 @@ if page == "📝 Dispatch & Job Entry":
         origin = st.text_input("Origin", value="Thiruchengode, India")
         pol = st.selectbox("Port of Loading", ["Kamarajar / Ennore", "Chennai", "Mumbai"])
         
-    with col2:
-        st.subheader("Destination & Statutory Rules")
+    with col_r2:
         country_list = sorted(compliance_db.keys()) + ["Other"]
         dest_country = st.selectbox("Destination Country", country_list)
         
@@ -354,7 +354,7 @@ if page == "📝 Dispatch & Job Entry":
         if dest_country != "Other":
             rules = compliance_db[dest_country]
             pod = st.selectbox("Port of Discharge", rules["ports"])
-            st.markdown(f"**Compliance Alert:** {rules['risk']}")
+            st.info(f"**Compliance Alert:** {rules['risk']}")
             
             if rules["cert"]:
                 statutory_cert = st.text_input(f"Required Certificate: {rules['cert']}")
@@ -368,22 +368,34 @@ if page == "📝 Dispatch & Job Entry":
             
         transport_mode = st.selectbox("Transport Mode", ["Sea RO-RO", "Sea 40' Flat Rack", "Sea FCL", "Sea LCL", "Air"])
         incoterms = st.selectbox("Incoterms", ["CIF", "CFR", "FOB", "EXW"])
-        
-    with col3:
-        st.subheader("Cargo & Financials")
-        cargo_desc = st.text_area("Commodity", value="Truck-mounted borehole drilling rigs and accessories")
-        
+
+# --- SECTION 2: CARGO SPECIFICATIONS & DIMENSIONS ---
+st.subheader("📦 Cargo Specifications & Dimensions")
+with st.container(border=True):
+    col_c1, col_c2 = st.columns(2)
+    with col_c1:
+        cargo_desc = st.text_area("Commodity", value="Truck-mounted borehole drilling rigs and accessories", height=110)
         selected_hs = st.selectbox("HS Code", hs_code_list)
         if selected_hs == "Custom/Other":
             hs_code = st.text_input("Enter Custom HS Code")
         else:
             hs_code = selected_hs.split(" - ")[0] 
-            
         package_type = st.selectbox("Package Type", ["Units", "Wooden Crates", "Pallets", "Containers"])
         
-        st.markdown("**Dimensions & CBM Calculator**")
-        qty = st.number_input("Quantity", min_value=1, value=1)
-        dim_unit = st.selectbox("Unit", ["Meters", "Centimeters"])
+        wt_c1, wt_c2 = st.columns(2)
+        with wt_c1:
+            gross_weight = st.number_input("Gross Weight (KGs)", min_value=0.0, step=0.1, value=25000.0)
+        with wt_c2:
+            net_weight = st.number_input("Net Weight (KGs)", min_value=0.0, step=0.1, value=23000.0)
+
+    with col_c2:
+        st.markdown("**CBM Calculator**")
+        dim_col1, dim_col2 = st.columns(2)
+        with dim_col1:
+            qty = st.number_input("Quantity", min_value=1, value=1)
+        with dim_col2:
+            dim_unit = st.selectbox("Unit", ["Meters", "Centimeters"])
+            
         d1, d2, d3 = st.columns(3)
         l = d1.number_input("L", min_value=0.0, value=11.16)
         w = d2.number_input("W", min_value=0.0, value=2.56)
@@ -391,12 +403,15 @@ if page == "📝 Dispatch & Job Entry":
         
         raw_cbm = (l * w * h * qty) if dim_unit == "Meters" else ((l * w * h * qty) / 1000000)
         cbm = st.number_input("Billed Volume (CBM)", min_value=0.0, step=0.1, value=float(round(raw_cbm, 2)))
-        
-        gross_weight = st.number_input("Gross Weight (KGs)", min_value=0.0, step=0.1, value=25000.0)
-        net_weight = st.number_input("Net Weight (KGs)", min_value=0.0, step=0.1, value=23000.0)
-        fob_value = st.number_input("FOB Value (USD)", min_value=0.0, step=100.0, value=150000.0)
 
-        st.markdown("**Real-Time Ocean Rates & Overrides**")
+# --- SECTION 3: FINANCIALS & RATES ---
+st.subheader("💰 Financials & Real-Time Rates")
+with st.container(border=True):
+    col_f1, col_f2 = st.columns(2)
+    with col_f1:
+        fob_value = st.number_input("FOB Value (USD)", min_value=0.0, step=100.0, value=150000.0)
+        
+    with col_f2:
         if transport_mode == "Sea RO-RO":
             est_ocean = float(round(189.0 * cbm, 2))
             est_origin = 700.0
@@ -407,10 +422,13 @@ if page == "📝 Dispatch & Job Entry":
             est_ocean = 6500.0
             est_origin = 700.0
             
-        freight_cost = st.number_input("Ocean Freight (USD) - Actual", value=est_ocean)
-        origin_handling = st.number_input("Origin Handling (USD) - Actual", value=est_origin)
+        r_c1, r_c2 = st.columns(2)
+        with r_c1:
+            freight_cost = st.number_input("Ocean Freight (USD) - Actual", value=est_ocean)
+        with r_c2:
+            origin_handling = st.number_input("Origin Handling (USD) - Actual", value=est_origin)
 
-    st.markdown("<br>", unsafe_allow_html=True)
+st.markdown("<br>", unsafe_allow_html=True)
     submitted = st.button("💾 Save Freight Job & Run Compliance Check", type="primary", use_container_width=True)
 
     if submitted:
