@@ -1,15 +1,26 @@
 """
 Phase 2 — Interactive A/B/C/D checklist with persistent status.
-Status is stored in each job folder as _Checklist_Status.json.
+Updated: Status is now pushed/pulled directly to/from Supabase Storage JSON files.
 """
 from __future__ import annotations
 
+import os
 import json
 from pathlib import Path
 from datetime import datetime
 from typing import Dict, List, Optional, Any
 
+import streamlit as st
+from supabase import create_client, Client
 from country_rules import get_country
+
+# --- Supabase Initialization ---
+def get_supabase_client() -> Client:
+    url = os.environ.get("SUPABASE_URL") or st.secrets.get("SUPABASE_URL", "")
+    key = os.environ.get("SUPABASE_KEY") or st.secrets.get("SUPABASE_KEY", "")
+    return create_client(url, key)
+
+BUCKET_NAME = "breezypro-docs"
 
 # Map rule phase keys → folder names used on disk
 PHASE_KEY_TO_FOLDER = {
@@ -28,36 +39,56 @@ PHASE_TITLES = {
 
 STATUS_OPTIONS = ["Pending", "In Progress", "Done", "N/A"]
 
+def sanitize(name: str) -> str:
+    """Make safe folder names for URL paths."""
+    return name.replace("/", "-").replace("\\", "-").replace(" ", "_").strip()
 
-def _status_path(job_root: Path) -> Path:
-    return Path(job_root) / "_Checklist_Status.json"
-
+def _get_cloud_path(job_root: str | Path) -> str:
+    """Extracts Entity/Country/Job from the local temp path to build the Supabase path"""
+    # job_root looks like: .../BreezyPro_Jobs/Entity/Country/Job
+    parts = Path(job_root).parts
+    # Take the last 3 parts: Entity, Country, Job
+    if len(parts) >= 3:
+        entity = sanitize(parts[-3])
+        country = sanitize(parts[-2])
+        job = sanitize(parts[-1])
+        return f"{entity}/{country}/{job}/_Checklist_Status.json"
+    return "_Checklist_Status.json"
 
 def load_checklist_status(job_root: str | Path) -> Dict[str, Any]:
-    path = _status_path(Path(job_root))
-    if path.exists():
-        try:
-            with open(path, encoding="utf-8") as f:
-                return json.load(f)
-        except Exception:
-            pass
-    return {
-        "updated_at": None,
-        "items": {},  # key: "A_PRE_SHIPMENT::1" -> {status, notes, updated_at}
-    }
-
+    """Pulls the live checklist JSON directly from Supabase Storage."""
+    supabase = get_supabase_client()
+    cloud_path = _get_cloud_path(job_root)
+    
+    try:
+        response = supabase.storage.from_(BUCKET_NAME).download(cloud_path)
+        return json.loads(response.decode("utf-8"))
+    except Exception as e:
+        # If the file doesn't exist yet, return empty default
+        return {
+            "updated_at": None,
+            "items": {},  # key: "A_PRE_SHIPMENT::1" -> {status, notes, updated_at}
+        }
 
 def save_checklist_status(job_root: str | Path, data: Dict[str, Any]) -> None:
-    path = _status_path(Path(job_root))
+    """Pushes the updated checklist JSON directly back to Supabase Storage."""
+    supabase = get_supabase_client()
+    cloud_path = _get_cloud_path(job_root)
+    
     data["updated_at"] = datetime.now().isoformat()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2, ensure_ascii=False)
-
+    json_bytes = json.dumps(data, indent=2, ensure_ascii=False).encode('utf-8')
+    
+    try:
+        supabase.storage.from_(BUCKET_NAME).upload(
+            file=json_bytes,
+            path=cloud_path,
+            file_options={"upsert": "true", "content-type": "application/json"}
+        )
+    except Exception as e:
+        print(f"Failed to sync checklist to cloud: {e}")
 
 def item_key(phase_key: str, num: int | str) -> str:
     return f"{phase_key}::{num}"
-
 
 def build_checklist_view(country: str, job_root: str | Path) -> Dict[str, Any]:
     """
@@ -143,7 +174,6 @@ def build_checklist_view(country: str, job_root: str | Path) -> Dict[str, Any]:
         "updated_at": status_data.get("updated_at"),
     }
 
-
 def update_item_status(
     job_root: str | Path,
     phase_key: str,
@@ -162,7 +192,6 @@ def update_item_status(
     }
     save_checklist_status(job_root, data)
     return data
-
 
 def bulk_set_phase_status(
     job_root: str | Path,
