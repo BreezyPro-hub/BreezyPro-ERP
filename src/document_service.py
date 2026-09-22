@@ -7,16 +7,10 @@ from typing import Dict, Any, Optional, List, Tuple
 from datetime import datetime
 import json
 
-from folder_manager import create_job_folders, get_phase_path, PHASE_FOLDERS
+from folder_manager import create_job_folders, get_phase_path, PHASE_FOLDERS, upload_to_cloud
 from country_rules import get_country, list_countries
 from template_engine import generate_document
 from pdf_templates import render_invoice_pdf, render_packing_pdf
-# excel_export / docx_export / letter_docs_export are imported lazily inside the
-# functions that use them (below) rather than here at module top-level — these
-# pull in openpyxl, python-docx, and num2words, which otherwise load on every
-# app startup (including the login screen) even before anyone touches document
-# generation. Deferring them means that cost is only paid the first time a job
-# or document is actually generated.
 
 COMPANY_PATH = Path(__file__).resolve().parent.parent / "00_Masters" / "Company_Masters" / "companies.json"
 
@@ -110,7 +104,6 @@ def build_payload(job: Dict[str, Any], entity: str) -> Dict[str, Any]:
         "bl_number": job.get("bl_number") or "PENDING",
         "vessel_name": job.get("vessel_name") or "TBN",
     }
-    # nested company keys used by pdf_templates._get
     payload["company"] = company
     return payload
 
@@ -126,7 +119,6 @@ def create_job_and_docs(
     2. Generate requested documents into the correct phase folders
     3. Return paths + checklist info
     """
-    # Enrich job_data
     job_data = dict(job_data)
     job_data["job_number"] = job_number
     job_data["dest_country"] = country
@@ -135,7 +127,6 @@ def create_job_and_docs(
     root = create_job_folders(entity, country, job_number, meta=job_data)
     payload = build_payload(job_data, entity)
 
-    # Default documents for Phase 1
     if docs_to_generate is None:
         docs_to_generate = [
             ("Commercial_Invoice.docx", "A_Pre_Shipment", "Export_Invoice"),
@@ -153,7 +144,6 @@ def create_job_and_docs(
 
             filled = None
             pdf_path = None
-            # Export Invoice / Packing List → Excel (WIP format) + matching PDF
             if "Commercial_Invoice" in template_name or "Export_Invoice" in base_name:
                 from excel_export import fill_export_invoice
                 xlsx_path = phase_dir / f"{base_fn}.xlsx"
@@ -191,7 +181,6 @@ def create_job_and_docs(
                 xlsx_path = phase_dir / f"{base_fn}.xlsx"
                 filled, _unresolved = fill_foreign_remittance(payload, xlsx_path)
             else:
-                # Covering letter etc. still use Word templates
                 filled, _ = generate_document(
                     template_name=template_name,
                     data=payload,
@@ -199,6 +188,12 @@ def create_job_and_docs(
                     base_filename=base_fn,
                     also_pdf=False,
                 )
+
+            # --- PHASE 2: PUSH TO SUPABASE STORAGE ---
+            if filled and Path(filled).exists():
+                upload_to_cloud(Path(filled), entity, country, job_number, phase)
+            if pdf_path and Path(pdf_path).exists():
+                upload_to_cloud(Path(pdf_path), entity, country, job_number, phase)
 
             generated.append({
                 "template": template_name,
@@ -213,7 +208,6 @@ def create_job_and_docs(
                 "error": str(e),
             })
 
-    # Attach country checklist
     country_rules = get_country(country)
 
     return {
@@ -227,7 +221,6 @@ def create_job_and_docs(
         } if country_rules else None,
     }
 
-
 def generate_optional_document(
     entity: str,
     country: str,
@@ -235,15 +228,6 @@ def generate_optional_document(
     job_data: Dict[str, Any],
     doc_type: str,
 ) -> Dict[str, Any]:
-    """
-    Generate a single on-demand document that isn't part of every job's default set —
-    DDP Quotation (Pre-Shipment), Document Handover Letter, Tax Invoice, or Foreign
-    Remittance letter (all Post-Shipment/Bank/Buyer). Intended to be called from the
-    Export Document Generator tab rather than automatically for every job, since not
-    every job needs a DDP quote or a foreign remittance letter.
-
-    doc_type: one of "ddp_quotation", "document_handover", "tax_invoice", "foreign_remittance"
-    """
     doc_map = {
         "ddp_quotation": ("DDP_Quotation.xlsx", "A_Pre_Shipment", "DDP_Quotation"),
         "document_handover": ("Document_Handover.xlsx", "C_Post_Shipment_Bank_Buyer", "Document_Handover"),
