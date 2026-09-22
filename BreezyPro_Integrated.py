@@ -666,9 +666,8 @@ elif page == "📄 Export Document Generator":
         st.caption("Download the raw Excel templates to calculate manual quotes outside the system.")
         t_c1, t_c2 = st.columns(2)
         
-        # FIX: Removed the .parent so the path stays completely inside the application
         template_dir = ERP_ROOT / "00_Masters" / "Templates" / "Common"
-        fr_file = template_dir / "DDP(FR)_SHIVAN_SKYWIN_ABJCI_AUGUST2026_V1_2.xlsx"
+        fr_file = template_dir / "DDP(FR)_SHIVAN_SKYWIN_ABJCI_AUGUST2026_V1.xlsx"
         roro_file = template_dir / "DDP(RORO)-SHIVAN_SKYWIN-RORO-CIABJ-2026-SEP_V1.xlsx"
         
         with t_c1:
