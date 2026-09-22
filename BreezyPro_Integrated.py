@@ -667,8 +667,8 @@ elif page == "📄 Export Document Generator":
         t_c1, t_c2 = st.columns(2)
         
         template_dir = ERP_ROOT / "00_Masters" / "Templates" / "Common"
-        fr_file = template_dir / "DDP(FR)_SHIVAN_SKYWIN_ABJCI_AUGUST2026_V1.xlsx"
-        roro_file = template_dir / "DDP(RORO)-SHIVAN_SKYWIN-RORO-CIABJ-2026-SEP_V1.xlsx"
+        fr_file = template_dir / "CLEAN_DDP_FR_Template.xlsx"
+        roro_file = template_dir / "CLEAN_DDP_RORO_Template.xlsx"
         
         with t_c1:
             if roro_file.exists():
