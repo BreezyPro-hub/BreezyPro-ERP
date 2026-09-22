@@ -127,11 +127,23 @@ def create_job_and_docs(
     root = create_job_folders(entity, country, job_number, meta=job_data)
     payload = build_payload(job_data, entity)
 
+    # --- THIS IS THE UPDATED LIST ---
+    # It now automatically generates all your newly uploaded customs declarations
     if docs_to_generate is None:
         docs_to_generate = [
+            # Phase A: Pre-Shipment
             ("Commercial_Invoice.docx", "A_Pre_Shipment", "Export_Invoice"),
             ("Packing_List.docx", "A_Pre_Shipment", "Export_Packing_List"),
             ("Export_Valuation_WIP.docx", "A_Pre_Shipment", "Export_Valuation"),
+            ("BOOKING_CONFIRMATION_TEMPLATE.xlsx", "A_Pre_Shipment", "Booking_Confirmation"),
+            
+            # Phase B: Customs & Port Declarations
+            ("FEMA_DECLARATION_TEMPLATE.xlsx", "B_Shipment_Customs_Port", "FEMA_Declaration"),
+            ("SCOMET_Customs_Declaration.xlsx", "B_Shipment_Customs_Port", "SCOMET_Declaration"),
+            ("EVD_DECLARATION_TEMPLATE.xlsx", "B_Shipment_Customs_Port", "EVD_Declaration"),
+            ("DRAWBACK_DECLARATION_Apdxiii.xlsx", "B_Shipment_Customs_Port", "Drawback_Declaration"),
+
+            # Phase C: Post-Shipment
             ("Covering_Letter.docx", "C_Post_Shipment_Bank_Buyer", "Covering_Letter"),
         ]
 
@@ -181,6 +193,7 @@ def create_job_and_docs(
                 xlsx_path = phase_dir / f"{base_fn}.xlsx"
                 filled, _unresolved = fill_foreign_remittance(payload, xlsx_path)
             else:
+                # All new templates (FEMA, SCOMET, EVD) will route through the template engine here
                 filled, _ = generate_document(
                     template_name=template_name,
                     data=payload,
