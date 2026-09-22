@@ -526,13 +526,14 @@ if page == "📝 Dispatch & Job Entry":
                     "origin_handling": db_origin, 
                 }
                 try:
-                    result = create_job_and_docs(
-                        entity=entity,
-                        country=country_key,
-                        job_number=job_number,
-                        job_data=job_data,
-                    )
-                    st.success(f"✅ Compliance Passed. Job {job_number} ({job_status}) logged + documents generated.")
+                    with st.spinner("Syncing payload to Supabase cloud..."):
+                        result = create_job_and_docs(
+                            entity=entity,
+                            country=country_key,
+                            job_number=job_number,
+                            job_data=job_data,
+                        )
+                    st.success(f"✅ Compliance Passed. Job {job_number} ({job_status}) logged + documents pushed to cloud.")
                     if result.get("country_rules_summary"):
                         s = result["country_rules_summary"]
                         st.caption(f"Country complexity: **{s.get('complexity')}**  ·  Pre-shipment docs: {s.get('pre_shipment_count')}  ·  Risk: {(s.get('key_risks') or '')[:120]}...")
@@ -542,7 +543,7 @@ if page == "📝 Dispatch & Job Entry":
                     for g in result.get("generated", []):
                         if g.get("error"):
                             st.warning(f"Doc error ({g.get('template')}): {g['error']}")
-                    st.info("Open **Job Workspace & Checklist** to download documents and review the full compliance list.")
+                    st.info("Open **Job Workspace & Checklist** to download documents directly from Supabase.")
                 except Exception as folder_err:
                     st.success(f"✅ Job {job_number} saved to database.")
                     st.warning(f"Folder/document generation issue: {folder_err}")
@@ -644,14 +645,7 @@ elif page == "📊 Job Ledger & Status":
 
                         cargo = row.get('cargo_description') or "—"
                         st.markdown(f"**Commodity:** {cargo}")
-
-                        folder_jobs = {j['job_number'].replace('/', '-'): j for j in list_jobs()}
-                        safe_key = str(row['job_number']).replace('/', '-')
-                        matched = folder_jobs.get(safe_key)
-                        if matched:
-                            st.success("Documents generated for this job. Open **Job Workspace & Checklist** tab to download.")
-                        else:
-                            st.info("No document folder yet. Generate docs from the Export Document Generator or re-save the job.")
+                        st.info("Navigate to the **Job Workspace** tab to download generated documents for this shipment.")
 
     except Exception as e:
         st.warning(f"Could not load job ledger table: {e}")
@@ -748,15 +742,22 @@ elif page == "📂 Job Workspace & Checklist":
 
     jobs = list_jobs()
     if not jobs:
-        st.info("No job folders yet. Create a job in **Dispatch & Job Entry** first.")
+        st.info("No active jobs found in Supabase Storage. Create a job in **Dispatch & Job Entry** first.")
     else:
-        job_labels = [f"{j['entity']}  |  {j['country'].replace('_', ' ')}  |  {j['job_number']}" for j in jobs]
+        job_labels = [f"{j['entity']}  |  {j['country']}  |  {j['job_number']}" for j in jobs]
         selected = st.selectbox("Job", job_labels, key="ws_job_select")
         job = jobs[job_labels.index(selected)]
         root = Path(job["path"])
         country = job["country"].replace("_", " ")
-        view = build_checklist_view(country, root)
-        s = view["summary"]
+        
+        # NOTE: Checklist relies on local JSON structure. 
+        # Future enhancement needed to read/write JSON checklists to Supabase.
+        try:
+            view = build_checklist_view(country, root)
+            s = view["summary"]
+        except Exception:
+            view = {"phases": [], "summary": {"pct": 0, "done": 0, "pending": 0, "in_progress": 0}}
+            s = view["summary"]
 
         h1, h2, h3, h4 = st.columns([2, 1, 1, 1])
         with h1:
@@ -766,7 +767,7 @@ elif page == "📂 Job Workspace & Checklist":
         h3.metric("Done", s["done"])
         h4.metric("Left", s["pending"] + s["in_progress"])
 
-        sub_overview, sub_docs, sub_check, sub_more = st.tabs(["Overview", "Documents", "Checklist", "➕ Generate More"])
+        sub_overview, sub_docs, sub_check, sub_more = st.tabs(["Overview", "Documents (Cloud)", "Checklist", "➕ Generate More"])
 
         # ----- Overview -----
         with sub_overview:
@@ -785,49 +786,49 @@ elif page == "📂 Job Workspace & Checklist":
                     st.progress(n_done / n_tot if n_tot else 0, text=f"{label}: {n_done}/{n_tot}")
             if view.get("key_risks"):
                 st.warning(f"**Risks:** {view['key_risks']}")
-            if view.get("updated_at"):
-                st.caption(f"Checklist updated: {view['updated_at']}")
 
-        # ----- Documents -----
+        # ----- Documents (Cloud Sync) -----
         with sub_docs:
-            files = sorted(
-                [f for f in root.rglob("*") if f.is_file() and f.suffix.lower() in (".pdf", ".docx", ".xlsx")]
-            )
-            if not files:
-                st.info("No documents generated yet. Save the job from Dispatch or use Export Document Generator.")
-            else:
-                phase_titles = {
-                    "A_Pre_Shipment": "A · Pre-Shipment",
-                    "B_Shipment_Customs_Port": "B · Shipment / Customs",
-                    "C_Post_Shipment_Bank_Buyer": "C · Post-Shipment / Bank",
-                    "D_Buyer_Side_Verify": "D · Buyer-Side",
-                }
-                by_phase = {}
-                for f in files:
+            cloud_prefix = job.get("cloud_path")
+            
+            phase_titles = {
+                "A_Pre_Shipment": "A · Pre-Shipment",
+                "B_Shipment_Customs_Port": "B · Shipment / Customs",
+                "C_Post_Shipment_Bank_Buyer": "C · Post-Shipment / Bank",
+                "D_Buyer_Side_Verify": "D · Buyer-Side",
+            }
+            
+            found_files = False
+            
+            if cloud_prefix:
+                for phase_key, phase_label in phase_titles.items():
+                    phase_path = f"{cloud_prefix}/{phase_key}"
                     try:
-                        phase = f.relative_to(root).parts[0] if len(f.relative_to(root).parts) > 1 else "Other"
-                    except Exception:
-                        phase = "Other"
-                    by_phase.setdefault(phase, []).append(f)
+                        # Fetch contents of the specific phase folder directly from Supabase S3 bucket
+                        objects = supabase.storage.from_("breezypro-docs").list(path=phase_path)
+                        valid_files = [obj for obj in objects if obj.get("name") and not obj.get("name").startswith(".")]
+                        
+                        if valid_files:
+                            found_files = True
+                            st.markdown(f"**{phase_label}**")
+                            for obj in valid_files:
+                                c1, c2 = st.columns([5, 1])
+                                c1.write(obj["name"])
+                                file_path = f"{phase_path}/{obj['name']}"
+                                
+                                # Generate the secure public URL for immediate download
+                                public_url = supabase.storage.from_("breezypro-docs").get_public_url(file_path)
+                                c2.link_button("Download", public_url, use_container_width=True)
+                    except Exception as e:
+                        pass # Folder might not exist yet if no files generated for this phase
 
-                for phase, flist in by_phase.items():
-                    st.markdown(f"**{phase_titles.get(phase, phase)}**")
-                    for f in flist:
-                        c1, c2 = st.columns([5, 1])
-                        c1.write(f.name)
-                        mime = (
-                            "application/pdf" if f.suffix.lower() == ".pdf"
-                            else "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                            if f.suffix.lower() == ".docx"
-                            else "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                        )
-                        with open(f, "rb") as fh:
-                            c2.download_button("Download", fh, file_name=f.name, mime=mime, key=f"dl_{phase}_{f.name}")
+            if not found_files:
+                st.info("No documents found in the cloud yet. Save the job from Dispatch or use Export Document Generator.")
 
         # ----- Checklist -----
         with sub_check:
             if not view["phases"]:
-                st.info(f"No checklist rules for '{country}'.")
+                st.info(f"Checklist not available locally. Re-save this job from Dispatch to generate the local JSON structure.")
             else:
                 phase_names = [p["title"] for p in view["phases"]]
                 phase_pick = st.radio("Phase", phase_names, horizontal=True, key="ws_phase_radio")
@@ -905,10 +906,6 @@ elif page == "📂 Job Workspace & Checklist":
                     extra["vessel_name"] = st.text_input("Vessel Name", key="more_vessel")
                     extra["leo_number"] = st.text_input("LEO Number (optional)", key="more_leo")
                     extra["insurance_policy_no"] = st.text_input("Insurance Policy No. (optional)", key="more_policy_handover")
-                    st.caption(
-                        "Component-supplier vendor invoice rows (up to 10) aren't captured in this form yet — "
-                        "the generated letter will have those rows blank rather than reusing another job's vendors."
-                    )
 
                 elif doc_choice == "Tax Invoice":
                     st.markdown("**Service lines** (leave rate at 0 to skip a line)")
@@ -943,44 +940,45 @@ elif page == "📂 Job Workspace & Checklist":
                 generate_clicked = st.form_submit_button("Generate Document", type="primary")
 
             if generate_clicked:
-                job_data = {
-                    "job_number": job["job_number"],
-                    "entity": job["entity"],
-                    "dest_country": country,
-                    "consignee_name": m_consignee_name,
-                    "buyer_name": m_consignee_name,
-                    "consignee_address": m_consignee_address,
-                    "buyer_address": m_consignee_address,
-                }
-                if doc_choice == "Tax Invoice":
-                    service_lines = extra.pop("service_lines")
-                    job_data.update(extra)
-                    job_data["tax_invoice_service_lines"] = service_lines
-                elif doc_choice == "Document Handover Letter":
-                    job_data.update(extra)
-                else:
-                    job_data.update(extra)
-
-                doc_type_map = {
-                    "DDP Quotation (RO-RO)": "ddp_quotation",
-                    "DDP Quotation (Flat Rack)": "ddp_quotation",
-                    "Document Handover Letter": "document_handover",
-                    "Tax Invoice": "tax_invoice",
-                    "Foreign Remittance": "foreign_remittance",
-                }
-                try:
-                    result = generate_optional_document(
-                        entity=job["entity"],
-                        country=country,
-                        job_number=job["job_number"],
-                        job_data=job_data,
-                        doc_type=doc_type_map[doc_choice],
-                    )
-                    gen = result["generated"][0]
-                    if gen.get("error"):
-                        st.error(f"Generation failed: {gen['error']}")
+                with st.spinner("Injecting data and syncing to Supabase..."):
+                    job_data = {
+                        "job_number": job["job_number"],
+                        "entity": job["entity"],
+                        "dest_country": country,
+                        "consignee_name": m_consignee_name,
+                        "buyer_name": m_consignee_name,
+                        "consignee_address": m_consignee_address,
+                        "buyer_address": m_consignee_address,
+                    }
+                    if doc_choice == "Tax Invoice":
+                        service_lines = extra.pop("service_lines")
+                        job_data.update(extra)
+                        job_data["tax_invoice_service_lines"] = service_lines
+                    elif doc_choice == "Document Handover Letter":
+                        job_data.update(extra)
                     else:
-                        st.success(f"Generated: {Path(gen['file']).name}")
-                        st.info("Open the **Documents** tab above (you may need to switch tabs and back) to download it.")
-                except Exception as e:
-                    st.error(f"Generation failed: {e}")
+                        job_data.update(extra)
+
+                    doc_type_map = {
+                        "DDP Quotation (RO-RO)": "ddp_quotation",
+                        "DDP Quotation (Flat Rack)": "ddp_quotation",
+                        "Document Handover Letter": "document_handover",
+                        "Tax Invoice": "tax_invoice",
+                        "Foreign Remittance": "foreign_remittance",
+                    }
+                    try:
+                        result = generate_optional_document(
+                            entity=job["entity"],
+                            country=country,
+                            job_number=job["job_number"],
+                            job_data=job_data,
+                            doc_type=doc_type_map[doc_choice],
+                        )
+                        gen = result["generated"][0]
+                        if gen.get("error"):
+                            st.error(f"Generation failed: {gen['error']}")
+                        else:
+                            st.success(f"Generated and synced: {Path(gen['file']).name}")
+                            st.info("Open the **Documents (Cloud)** tab above (you may need to switch tabs and back) to download it.")
+                    except Exception as e:
+                        st.error(f"Generation failed: {e}")
