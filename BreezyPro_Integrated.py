@@ -863,11 +863,64 @@ elif page == "📂 Job Workspace & Checklist":
         country = job["country"].replace("_", " ")
         
         try:
-            view = build_checklist_view(country, root)
-            s = view["summary"]
-        except Exception:
-            view = {"phases": [], "summary": {"pct": 0, "done": 0, "pending": 0, "in_progress": 0}}
-            s = view["summary"]
+            try:
+        view = build_checklist_view(country, root)
+        if not view.get("phases"):
+            raise ValueError("Empty phases returned")
+        s = view["summary"]
+    except Exception:
+        # --- UNIVERSAL FALLBACK CHECKLIST FOR "OTHER" COUNTRIES ---
+        import json
+        status_file = root / "_Checklist_Status.json"
+        saved_status = {}
+        if status_file.exists():
+            try:
+                with open(status_file, "r", encoding="utf-8") as f:
+                    saved_status = json.load(f)
+            except: pass
+
+        def get_stat(phase_k, n):
+            st_dict = saved_status.get(phase_k, {})
+            return st_dict.get(str(n), st_dict.get(n, "Pending"))
+
+        default_phases = [
+            {"key": "A_Pre_Shipment", "title": "A · Pre-Shipment", "docs": [
+                {"num": 1, "document": "Commercial Invoice", "saved_status": get_stat("A_Pre_Shipment", 1)},
+                {"num": 2, "document": "Packing List", "saved_status": get_stat("A_Pre_Shipment", 2)},
+                {"num": 3, "document": "Export Valuation Declaration", "saved_status": get_stat("A_Pre_Shipment", 3)},
+                {"num": 4, "document": "Booking Confirmation / DDP Quote", "saved_status": get_stat("A_Pre_Shipment", 4)},
+            ]},
+            {"key": "B_Shipment_Customs_Port", "title": "B · Shipment / Customs", "docs": [
+                {"num": 1, "document": "Customs Shipping Bill", "saved_status": get_stat("B_Shipment_Customs_Port", 1)},
+                {"num": 2, "document": "VGM Declaration", "saved_status": get_stat("B_Shipment_Customs_Port", 2)},
+                {"num": 3, "document": "Draft Bill of Lading", "saved_status": get_stat("B_Shipment_Customs_Port", 3)},
+                {"num": 4, "document": "Original Bill of Lading (OBL)", "saved_status": get_stat("B_Shipment_Customs_Port", 4)},
+            ]},
+            {"key": "C_Post_Shipment_Bank_Buyer", "title": "C · Post-Shipment / Bank", "docs": [
+                {"num": 1, "document": "Bank Covering Letter", "saved_status": get_stat("C_Post_Shipment_Bank_Buyer", 1)},
+                {"num": 2, "document": "Foreign Remittance Certificate", "saved_status": get_stat("C_Post_Shipment_Bank_Buyer", 2)},
+                {"num": 3, "document": "e-BRC / Bank Realization", "saved_status": get_stat("C_Post_Shipment_Bank_Buyer", 3)},
+            ]}
+        ]
+        
+        t_docs = sum(len(p["docs"]) for p in default_phases)
+        done_docs = sum(1 for p in default_phases for d in p["docs"] if d["saved_status"] in ["Done", "N/A"])
+        in_prog = sum(1 for p in default_phases for d in p["docs"] if d["saved_status"] == "In Progress")
+        
+        view = {
+            "phases": default_phases,
+            "complexity": "Standard (Unmapped Country)",
+            "ports": "Any Port",
+            "languages": "English",
+            "key_risks": "Unmapped Country: Verify local import rules, ECTN, and licensing manually.",
+            "summary": {
+                "pct": int((done_docs / t_docs) * 100) if t_docs else 0, 
+                "done": done_docs, 
+                "pending": t_docs - done_docs - in_prog, 
+                "in_progress": in_prog
+            }
+        }
+        s = view["summary"]
 
         h1, h2, h3, h4 = st.columns([2, 1, 1, 1])
         with h1:
@@ -885,8 +938,8 @@ elif page == "📂 Job Workspace & Checklist":
             with c1:
                 st.markdown("**Country profile**")
                 st.write(f"Complexity: **{view.get('complexity') or '—'}**")
-                st.write(f"Ports: {view.get('ports') or '—'}**")
-                st.write(f"Language: {view.get('languages') or '—'}**")
+                st.write(f"Ports: **{view.get('ports') or '—'}**")
+                st.write(f"Language: **{view.get('languages') or '—'}**")
             with c2:
                 st.markdown("**Phase snapshot**")
                 for phase in view["phases"]:
