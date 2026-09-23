@@ -36,23 +36,38 @@ except ImportError:
 # --- PAGE CONFIGURATION ---
 st.set_page_config(page_title="BreezyPro Logistics ERP", layout="wide")
 
-# --- SIDEBAR NAV STYLING ---
+# --- SIDEBAR NAV & WIDE LAYOUT STYLING ---
 st.markdown("""
 <style>
+/* --- PAGE LAYOUT REFINEMENTS --- */
+.block-container {
+    padding-top: 1.5rem !important;
+    padding-bottom: 1rem !important;
+    max-width: 98% !important; 
+}
+header[data-testid="stHeader"] {
+    display: none !important;
+}
+h1 {
+    margin-top: -2rem !important;
+    padding-top: 0 !important;
+}
+
+/* --- SIDEBAR NAV STYLING --- */
 section[data-testid="stSidebar"] div[data-testid="stWidgetLabel"] p {
-    font-size: 1.15rem !important;
+    font-size: 1.05rem !important;
     font-weight: 800 !important;
     letter-spacing: 0.02em;
     text-transform: uppercase;
     color: #31333F;
-    margin-bottom: 0.5rem !important;
+    margin-bottom: 0.2rem !important;
 }
 
 section[data-testid="stSidebar"] div[role="radiogroup"] label {
-    padding: 0.75rem 0.6rem !important;
-    margin-bottom: 0.35rem !important;
-    border-radius: 10px !important;
-    min-height: 44px;               
+    padding: 0.5rem 0.5rem !important;
+    margin-bottom: 0.25rem !important;
+    border-radius: 8px !important;
+    min-height: 38px;               
     display: flex !important;
     align-items: center !important;
     transition: background-color 0.15s ease;
@@ -62,57 +77,58 @@ section[data-testid="stSidebar"] div[role="radiogroup"] label:hover {
 }
 
 section[data-testid="stSidebar"] div[role="radiogroup"] label p {
-    font-size: 1.1rem !important;
+    font-size: 1.0rem !important;
     font-weight: 700 !important;
-    line-height: 1.5 !important;
+    line-height: 1.4 !important;
 }
 
 section[data-testid="stSidebar"] {
-    min-width: 280px !important;
+    min-width: 220px !important;
+    max-width: 260px !important;
 }
 
 @media (max-width: 640px) {
     section[data-testid="stSidebar"] div[role="radiogroup"] label p {
-        font-size: 1.05rem !important;
+        font-size: 0.95rem !important;
     }
     section[data-testid="stSidebar"] div[role="radiogroup"] label {
-        min-height: 48px;           
+        min-height: 40px;           
     }
 }
 
 div[data-testid="stWidgetLabel"] p {
-    font-size: 1rem !important;
+    font-size: 0.95rem !important;
     font-weight: 600 !important;
 }
 
 .stMarkdown p {
-    font-size: 1.05rem !important;
-    line-height: 1.65 !important;
+    font-size: 1rem !important;
+    line-height: 1.5 !important;
 }
 
 [data-testid="stCaptionContainer"] p {
-    font-size: 0.95rem !important;
-    line-height: 1.5 !important;
+    font-size: 0.9rem !important;
+    line-height: 1.4 !important;
 }
 
 .stTextInput input,
 .stNumberInput input,
 .stTextArea textarea,
 div[data-baseweb="select"] * {
-    font-size: 1rem !important;
+    font-size: 0.95rem !important;
 }
 
 .stButton button,
 .stFormSubmitButton button,
 .stDownloadButton button {
-    font-size: 1.05rem !important;
+    font-size: 1rem !important;
     font-weight: 600 !important;
-    padding: 0.6rem 1.1rem !important;
-    min-height: 44px;               
+    padding: 0.5rem 1rem !important;
+    min-height: 40px;               
 }
 
 button[data-baseweb="tab"] p {
-    font-size: 1.02rem !important;
+    font-size: 1rem !important;
     font-weight: 600 !important;
 }
 
