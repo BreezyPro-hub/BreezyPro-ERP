@@ -445,32 +445,32 @@ if page == "📝 Dispatch & Job Entry":
                 dim_unit = st.selectbox("Unit", ["Meters", "Centimeters", "Inches"])
                 
             d1, d2, d3 = st.columns(3)
-        # Default to 0 so the calculator starts blank and forces live calculation
-        l = d1.number_input("L", min_value=0.0, value=11.40)
-        w = d2.number_input("W", min_value=0.0, value=2.47)
-        h = d3.number_input("H", min_value=0.0, value=3.81)
-        
-        if dim_unit == "Meters":
-            raw_cbm = l * w * h * qty
-        elif dim_unit == "Centimeters":
-            raw_cbm = (l * w * h * qty) / 1000000.0
-        else:
-            raw_cbm = (l * w * h * qty) / 61023.744
-        
-        calculated_cbm = float(round(raw_cbm, 2))
-        
-        # Show the live mathematical result instantly above the input box
-        st.markdown(f"> **Live Math:** `{l} x {w} x {h} x {qty} = {calculated_cbm} CBM`")
-        
-        # Smart Routing: If user manually changes dimensions, auto-update the CBM box. 
-        # Otherwise, keep the previously billed CBM from the database.
-        is_default_dims = (l == 11.40 and w == 2.47 and h == 3.81)
-        if entry_mode == "✏️ Edit Existing / WIP" and is_default_dims:
-            active_cbm = v_cbm
-        else:
-            active_cbm = calculated_cbm
+            # Default to 0 so the calculator starts blank and forces live calculation
+            l = d1.number_input("L", min_value=0.0, value=11.40)
+            w = d2.number_input("W", min_value=0.0, value=2.47)
+            h = d3.number_input("H", min_value=0.0, value=3.81)
             
-        cbm = st.number_input("Billed Volume (CBM) - Actual", min_value=0.0, step=0.1, value=active_cbm)
+            if dim_unit == "Meters":
+                raw_cbm = l * w * h * qty
+            elif dim_unit == "Centimeters":
+                raw_cbm = (l * w * h * qty) / 1000000.0
+            else:
+                raw_cbm = (l * w * h * qty) / 61023.744
+            
+            calculated_cbm = float(round(raw_cbm, 2))
+            
+            # Show the live mathematical result instantly above the input box
+            st.markdown(f"> **Live Math:** `{l} x {w} x {h} x {qty} = {calculated_cbm} CBM`")
+            
+            # Smart Routing: If user manually changes dimensions, auto-update the CBM box. 
+            # Otherwise, keep the previously billed CBM from the database.
+            is_default_dims = (l == 11.40 and w == 2.47 and h == 3.81)
+            if entry_mode == "✏️ Edit Existing / WIP" and is_default_dims:
+                active_cbm = v_cbm
+            else:
+                active_cbm = calculated_cbm
+                
+            cbm = st.number_input("Billed Volume (CBM) - Actual", min_value=0.0, step=0.1, value=active_cbm)
 
     # --- SECTION 3: FINANCIALS & COMMERCIAL TERMS ---
     st.subheader("💰 Financials & Commercial Terms")
@@ -860,93 +860,93 @@ elif page == "📂 Job Workspace & Checklist":
             st.rerun()
 
         root = Path(job["path"])
-    country = job["country"].replace("_", " ")
-    
-    try:
-        view = build_checklist_view(country, root)
-        if not view.get("phases"):
-            raise ValueError("Empty phases returned")
-        s = view["summary"]
-    except Exception:
-        import json
-        status_file = root / "_Checklist_Status.json"
-        saved_status = {}
-        if status_file.exists():
-            try:
-                with open(status_file, "r", encoding="utf-8") as f:
-                    saved_status = json.load(f)
-            except: pass
-
-        def get_stat(phase_k, n):
-            st_dict = saved_status.get(phase_k, {})
-            return st_dict.get(str(n), st_dict.get(n, "Pending"))
-
-        default_phases = [
-            {"key": "A_Pre_Shipment", "title": "A · Pre-Shipment", "docs": [
-                {"num": 1, "document": "Commercial Invoice", "saved_status": get_stat("A_Pre_Shipment", 1)},
-                {"num": 2, "document": "Packing List", "saved_status": get_stat("A_Pre_Shipment", 2)},
-                {"num": 3, "document": "Export Valuation Declaration", "saved_status": get_stat("A_Pre_Shipment", 3)},
-                {"num": 4, "document": "Booking Confirmation / DDP Quote", "saved_status": get_stat("A_Pre_Shipment", 4)},
-            ]},
-            {"key": "B_Shipment_Customs_Port", "title": "B · Shipment / Customs", "docs": [
-                {"num": 1, "document": "Customs Shipping Bill", "saved_status": get_stat("B_Shipment_Customs_Port", 1)},
-                {"num": 2, "document": "VGM Declaration", "saved_status": get_stat("B_Shipment_Customs_Port", 2)},
-                {"num": 3, "document": "Draft Bill of Lading", "saved_status": get_stat("B_Shipment_Customs_Port", 3)},
-                {"num": 4, "document": "Original Bill of Lading (OBL)", "saved_status": get_stat("B_Shipment_Customs_Port", 4)},
-            ]},
-            {"key": "C_Post_Shipment_Bank_Buyer", "title": "C · Post-Shipment / Bank", "docs": [
-                {"num": 1, "document": "Bank Covering Letter", "saved_status": get_stat("C_Post_Shipment_Bank_Buyer", 1)},
-                {"num": 2, "document": "Foreign Remittance Certificate", "saved_status": get_stat("C_Post_Shipment_Bank_Buyer", 2)},
-                {"num": 3, "document": "e-BRC / Bank Realization", "saved_status": get_stat("C_Post_Shipment_Bank_Buyer", 3)},
-            ]}
-        ]
+        country = job["country"].replace("_", " ")
         
-        t_docs = sum(len(p["docs"]) for p in default_phases)
-        done_docs = sum(1 for p in default_phases for d in p["docs"] if d["saved_status"] in ["Done", "N/A"])
-        in_prog = sum(1 for p in default_phases for d in p["docs"] if d["saved_status"] == "In Progress")
-        
-        view = {
-            "phases": default_phases,
-            "complexity": "Standard (Unmapped Country)",
-            "ports": "Any Port",
-            "languages": "English",
-            "key_risks": "Unmapped Country: Verify local import rules, ECTN, and licensing manually.",
-            "summary": {
-                "pct": int((done_docs / t_docs) * 100) if t_docs else 0, 
-                "done": done_docs, 
-                "pending": t_docs - done_docs - in_prog, 
-                "in_progress": in_prog
+        try:
+            view = build_checklist_view(country, root)
+            if not view.get("phases"):
+                raise ValueError("Empty phases returned")
+            s = view["summary"]
+        except Exception:
+            import json
+            status_file = root / "_Checklist_Status.json"
+            saved_status = {}
+            if status_file.exists():
+                try:
+                    with open(status_file, "r", encoding="utf-8") as f:
+                        saved_status = json.load(f)
+                except: pass
+
+            def get_stat(phase_k, n):
+                st_dict = saved_status.get(phase_k, {})
+                return st_dict.get(str(n), st_dict.get(n, "Pending"))
+
+            default_phases = [
+                {"key": "A_Pre_Shipment", "title": "A · Pre-Shipment", "docs": [
+                    {"num": 1, "document": "Commercial Invoice", "saved_status": get_stat("A_Pre_Shipment", 1)},
+                    {"num": 2, "document": "Packing List", "saved_status": get_stat("A_Pre_Shipment", 2)},
+                    {"num": 3, "document": "Export Valuation Declaration", "saved_status": get_stat("A_Pre_Shipment", 3)},
+                    {"num": 4, "document": "Booking Confirmation / DDP Quote", "saved_status": get_stat("A_Pre_Shipment", 4)},
+                ]},
+                {"key": "B_Shipment_Customs_Port", "title": "B · Shipment / Customs", "docs": [
+                    {"num": 1, "document": "Customs Shipping Bill", "saved_status": get_stat("B_Shipment_Customs_Port", 1)},
+                    {"num": 2, "document": "VGM Declaration", "saved_status": get_stat("B_Shipment_Customs_Port", 2)},
+                    {"num": 3, "document": "Draft Bill of Lading", "saved_status": get_stat("B_Shipment_Customs_Port", 3)},
+                    {"num": 4, "document": "Original Bill of Lading (OBL)", "saved_status": get_stat("B_Shipment_Customs_Port", 4)},
+                ]},
+                {"key": "C_Post_Shipment_Bank_Buyer", "title": "C · Post-Shipment / Bank", "docs": [
+                    {"num": 1, "document": "Bank Covering Letter", "saved_status": get_stat("C_Post_Shipment_Bank_Buyer", 1)},
+                    {"num": 2, "document": "Foreign Remittance Certificate", "saved_status": get_stat("C_Post_Shipment_Bank_Buyer", 2)},
+                    {"num": 3, "document": "e-BRC / Bank Realization", "saved_status": get_stat("C_Post_Shipment_Bank_Buyer", 3)},
+                ]}
+            ]
+            
+            t_docs = sum(len(p["docs"]) for p in default_phases)
+            done_docs = sum(1 for p in default_phases for d in p["docs"] if d["saved_status"] in ["Done", "N/A"])
+            in_prog = sum(1 for p in default_phases for d in p["docs"] if d["saved_status"] == "In Progress")
+            
+            view = {
+                "phases": default_phases,
+                "complexity": "Standard (Unmapped Country)",
+                "ports": "Any Port",
+                "languages": "English",
+                "key_risks": "Unmapped Country: Verify local import rules, ECTN, and licensing manually.",
+                "summary": {
+                    "pct": int((done_docs / t_docs) * 100) if t_docs else 0, 
+                    "done": done_docs, 
+                    "pending": t_docs - done_docs - in_prog, 
+                    "in_progress": in_prog
+                }
             }
-        }
-        s = view["summary"]
+            s = view["summary"]
 
-    h1, h2, h3, h4 = st.columns([2, 1, 1, 1])
-    with h1:
-        st.markdown(f"### `{job['job_number']}`")
-        st.caption(f"{job['entity']} · {country}")
-    h2.metric("Complete", f"{s['pct']}%")
-    h3.metric("Done", s["done"])
-    h4.metric("Left", s["pending"] + s["in_progress"])
+        h1, h2, h3, h4 = st.columns([2, 1, 1, 1])
+        with h1:
+            st.markdown(f"### `{job['job_number']}`")
+            st.caption(f"{job['entity']} · {country}")
+        h2.metric("Complete", f"{s['pct']}%")
+        h3.metric("Done", s["done"])
+        h4.metric("Left", s["pending"] + s["in_progress"])
 
-    sub_overview, sub_docs, sub_check, sub_more = st.tabs(["Overview", "☁️ Documents (Cloud Stream)", "Checklist", "➕ Generate More"])
+        sub_overview, sub_docs, sub_check, sub_more = st.tabs(["Overview", "☁️ Documents (Cloud Stream)", "Checklist", "➕ Generate More"])
 
-    # ----- Overview -----
-    with sub_overview:
-        c1, c2 = st.columns(2)
-        with c1:
-            st.markdown("**Country profile**")
-            st.write(f"Complexity: **{view.get('complexity') or '—'}**")
-            st.write(f"Ports: **{view.get('ports') or '—'}**")
-            st.write(f"Language: **{view.get('languages') or '—'}**")
-        with c2:
-            st.markdown("**Phase snapshot**")
-            for phase in view["phases"]:
-                n_done = sum(1 for d in phase["docs"] if d["saved_status"] in ("Done", "N/A"))
-                n_tot = len(phase["docs"])
-                label = phase["title"].split("(")[0].strip()
-                st.progress(n_done / n_tot if n_tot else 0, text=f"{label}: {n_done}/{n_tot}")
-        if view.get("key_risks"):
-            st.warning(f"**Risks:** {view['key_risks']}")
+        # ----- Overview -----
+        with sub_overview:
+            c1, c2 = st.columns(2)
+            with c1:
+                st.markdown("**Country profile**")
+                st.write(f"Complexity: **{view.get('complexity') or '—'}**")
+                st.write(f"Ports: **{view.get('ports') or '—'}**")
+                st.write(f"Language: **{view.get('languages') or '—'}**")
+            with c2:
+                st.markdown("**Phase snapshot**")
+                for phase in view["phases"]:
+                    n_done = sum(1 for d in phase["docs"] if d["saved_status"] in ("Done", "N/A"))
+                    n_tot = len(phase["docs"])
+                    label = phase["title"].split("(")[0].strip()
+                    st.progress(n_done / n_tot if n_tot else 0, text=f"{label}: {n_done}/{n_tot}")
+            if view.get("key_risks"):
+                st.warning(f"**Risks:** {view['key_risks']}")
 
         # ----- Native Download Buttons (Cloud Stream) -----
         with sub_docs:
@@ -1030,15 +1030,14 @@ elif page == "📂 Job Workspace & Checklist":
                         if bits:
                             st.caption(" · ".join(bits))
                     with right:
-                    # Use a fallback key combination so it never crashes on unmapped countries
-                    safe_id = d.get('key', f"{phase_key}_{d.get('num', 0)}")
-                    new_st = st.selectbox(
-                        "Status",
-                        STATUS_OPTIONS,
-                        index=STATUS_OPTIONS.index(d["saved_status"]) if d["saved_status"] in STATUS_OPTIONS else 0,
-                        key=f"st_{safe_id}_{job['job_number']}",
-                        label_visibility="collapsed",
-                    )
+                        safe_id = d.get('key', f"{phase_key}_{d.get('num', 0)}")
+                        new_st = st.selectbox(
+                            "Status",
+                            STATUS_OPTIONS,
+                            index=STATUS_OPTIONS.index(d["saved_status"]) if d["saved_status"] in STATUS_OPTIONS else 0,
+                            key=f"st_{safe_id}_{job['job_number']}",
+                            label_visibility="collapsed",
+                        )
                         if new_st != d["saved_status"]:
                             update_item_status(root, phase_key, d["num"], new_st)
                             st.rerun()
