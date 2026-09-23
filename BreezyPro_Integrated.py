@@ -7,6 +7,7 @@ from email.mime.base import MIMEBase
 from email import encoders
 from pathlib import Path
 from datetime import datetime
+import mimetypes
 
 # --- Phase-1 ERP modules ---
 ERP_ROOT = Path(__file__).resolve().parent
@@ -310,6 +311,7 @@ if page == "📝 Dispatch & Job Entry":
                     idx = job_options.index(st.session_state["active_job"])
                 edit_target = st.selectbox("Select Active Job to Load & Edit", job_options, index=idx)
                 
+                # Sync global state if they pick a different job here
                 if edit_target and edit_target != st.session_state["active_job"]:
                     st.session_state["active_job"] = edit_target
                     st.rerun()
@@ -351,6 +353,8 @@ if page == "📝 Dispatch & Job Entry":
         "9403.50 - Wooden Furniture (Bedroom)", "9403.60 - Other Wooden Furniture", "Custom/Other"
     ]
     v_cargo = db_job.get("cargo_description", "Truck-mounted borehole drilling rigs and accessories")
+    
+    # Force the database value to act as text to prevent TypeErrors
     raw_hs = db_job.get("hs_code")
     v_hs = str(raw_hs) if raw_hs else "8430.41"
     idx_hs = next((i for i, opt in enumerate(hs_code_list) if v_hs in opt), 0)
@@ -860,7 +864,7 @@ elif page == "📂 Job Workspace & Checklist":
         h3.metric("Done", s["done"])
         h4.metric("Left", s["pending"] + s["in_progress"])
 
-        sub_overview, sub_docs, sub_check, sub_more = st.tabs(["Overview", "Documents (Cloud)", "Checklist", "➕ Generate More"])
+        sub_overview, sub_docs, sub_check, sub_more = st.tabs(["Overview", "☁️ Documents (Cloud Stream)", "Checklist", "➕ Generate More"])
 
         # ----- Overview -----
         with sub_overview:
@@ -880,8 +884,9 @@ elif page == "📂 Job Workspace & Checklist":
             if view.get("key_risks"):
                 st.warning(f"**Risks:** {view['key_risks']}")
 
-        # ----- Documents (Cloud Sync) -----
+        # ----- Native Download Buttons (Cloud Stream) -----
         with sub_docs:
+            st.info("These buttons securely stream the raw file directly from Supabase memory to your computer, completely bypassing browser caching and PDF text-render bugs.")
             cloud_prefix = job.get("cloud_path")
             phase_titles = {
                 "A_Pre_Shipment": "A · Pre-Shipment",
@@ -905,12 +910,21 @@ elif page == "📂 Job Workspace & Checklist":
                                 c1.write(obj["name"])
                                 file_path = f"{phase_path}/{obj['name']}"
                                 
-                                import urllib.parse
-                                import time
-                                encoded_name = urllib.parse.quote(obj["name"])
-                                cache_buster = int(time.time())
-                                public_url = supabase.storage.from_("breezypro-docs").get_public_url(file_path) + f"?download={encoded_name}&cb={cache_buster}"
-                                c2.link_button("Download", public_url, use_container_width=True)
+                                # Fetch raw bytes securely directly from cloud memory
+                                try:
+                                    file_bytes = supabase.storage.from_("breezypro-docs").download(file_path)
+                                    mime_type, _ = mimetypes.guess_type(obj["name"])
+                                    
+                                    c2.download_button(
+                                        label="Download File",
+                                        data=file_bytes,
+                                        file_name=obj["name"],
+                                        mime=mime_type or "application/octet-stream",
+                                        key=f"dl_{obj['name']}_{job['job_number']}",
+                                        use_container_width=True
+                                    )
+                                except Exception as dl_e:
+                                    c2.error("Fetching...")
                     except Exception as e:
                         pass 
 
