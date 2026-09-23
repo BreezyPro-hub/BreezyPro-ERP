@@ -274,6 +274,8 @@ def fill_valuation_excel(data: Dict[str, Any], out_path: Path) -> Path:
     ws.column_dimensions["C"].width = 22
     ws.column_dimensions["D"].width = 22
     ws.print_area = "A1:D32"
+    ws.column_dimensions["F"].hidden = True
+    ws.column_dimensions["G"].hidden = True
     _a4(ws)
     wb.save(out_path)
     return out_path
