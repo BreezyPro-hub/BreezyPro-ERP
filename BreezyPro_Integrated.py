@@ -851,7 +851,7 @@ elif page == "📂 Job Workspace & Checklist":
                                 file_path = f"{phase_path}/{obj['name']}"
                                 
                                 # Generate the secure public URL for immediate download
-                                public_url = supabase.storage.from_("breezypro-docs").get_public_url(file_path)
+                                public_url = supabase.storage.from_("breezypro-docs").get_public_url(file_path) + "?download="
                                 c2.link_button("Download", public_url, use_container_width=True)
                     except Exception as e:
                         pass # Folder might not exist yet if no files generated for this phase

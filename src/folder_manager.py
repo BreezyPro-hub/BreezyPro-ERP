@@ -2,6 +2,7 @@
 Folder Manager - Auto-creates the Entity → Country → Job → Phase structure.
 Updated for Phase 2: Bypasses ephemeral local storage and syncs to Supabase S3.
 """
+import mimetypes
 import os
 import tempfile
 import json
@@ -35,24 +36,32 @@ def sanitize(name: str) -> str:
 def get_job_root(entity: str, country: str, job_number: str) -> Path:
     return BASE / sanitize(entity) / sanitize(country) / sanitize(job_number)
 
-def upload_to_cloud(local_file: Path, entity: str, country: str, job_number: str, phase: str = "") -> str:
-    """Pushes a locally generated file straight into the Supabase bucket."""
+def upload_to_cloud(local_path: Path, entity: str, country: str, job_number: str, phase: str):
+    """Uploads a local file to Supabase with the correct file type tags."""
     supabase = get_supabase_client()
     
-    # Construct exact cloud path: Entity/Country/Job_Number/Phase/Filename.pdf
-    cloud_path = f"{sanitize(entity)}/{sanitize(country)}/{sanitize(job_number)}"
-    if phase:
-        cloud_path += f"/{phase}"
-    cloud_path += f"/{local_file.name}"
+    safe_entity = sanitize(entity)
+    safe_country = sanitize(country)
+    safe_job = sanitize(job_number)
+    file_name = local_path.name
     
-    with open(local_file, "rb") as f:
-        # 'upsert' ensures we overwrite older versions instead of crashing
-        supabase.storage.from_(BUCKET_NAME).upload(
-            file=f,
-            path=cloud_path,
-            file_options={"upsert": "true"}
-        )
-    return cloud_path
+    cloud_path = f"{safe_entity}/{safe_country}/{safe_job}/{phase}/{file_name}"
+    
+    # 1. Identify if it is a PDF, Excel, or Word file
+    content_type, _ = mimetypes.guess_type(str(local_path))
+    if not content_type:
+        content_type = "application/octet-stream"
+        
+    # 2. Upload with the strict content-type tag attached
+    try:
+        with open(local_path, "rb") as f:
+            supabase.storage.from_("breezypro-docs").upload(
+                file=f,
+                path=cloud_path,
+                file_options={"upsert": "true", "content-type": content_type}
+            )
+    except Exception as e:
+        print(f"Failed to upload {file_name}: {e}")
 
 def create_job_folders(entity: str, country: str, job_number: str, meta: dict = None) -> Path:
     """
