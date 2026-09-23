@@ -41,16 +41,14 @@ st.markdown("""
 <style>
 /* --- PAGE LAYOUT REFINEMENTS --- */
 .block-container {
-    padding-top: 1.5rem !important;
+    padding-top: 3.5rem !important; 
     padding-bottom: 1rem !important;
     max-width: 98% !important; 
 }
-header[data-testid="stHeader"] {
-    display: none !important;
-}
+
+/* Pull title up slightly without overlapping the menu button */
 h1 {
-    margin-top: -2rem !important;
-    padding-top: 0 !important;
+    margin-top: -1rem !important;
 }
 
 /* --- SIDEBAR NAV STYLING --- */
