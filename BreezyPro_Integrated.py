@@ -352,8 +352,10 @@ if page == "📝 Dispatch & Job Entry":
         "9403.50 - Wooden Furniture (Bedroom)", "9403.60 - Other Wooden Furniture", "Custom/Other"
     ]
     v_cargo = db_job.get("cargo_description", "Truck-mounted borehole drilling rigs and accessories")
-    v_hs = db_job.get("hs_code", "8430.41")
-    idx_hs = next((i for i, opt in enumerate(hs_code_list) if v_hs in opt), 0)
+# Force the database value to act as text to prevent TypeErrors
+raw_hs = db_job.get("hs_code")
+v_hs = str(raw_hs) if raw_hs else "8430.41"
+idx_hs = next((i for i, opt in enumerate(hs_code_list) if v_hs in opt), 0)
     
     v_pkg = db_job.get("package_type", "Units")
     v_gw = float(db_job.get("gross_weight") or 25000.0)
