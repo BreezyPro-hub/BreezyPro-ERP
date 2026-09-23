@@ -860,16 +860,14 @@ elif page == "📂 Job Workspace & Checklist":
             st.rerun()
 
         root = Path(job["path"])
-        country = job["country"].replace("_", " ")
-        
-        try:
-            try:
+    country = job["country"].replace("_", " ")
+    
+    try:
         view = build_checklist_view(country, root)
         if not view.get("phases"):
             raise ValueError("Empty phases returned")
         s = view["summary"]
     except Exception:
-        # --- UNIVERSAL FALLBACK CHECKLIST FOR "OTHER" COUNTRIES ---
         import json
         status_file = root / "_Checklist_Status.json"
         saved_status = {}
@@ -922,33 +920,33 @@ elif page == "📂 Job Workspace & Checklist":
         }
         s = view["summary"]
 
-        h1, h2, h3, h4 = st.columns([2, 1, 1, 1])
-        with h1:
-            st.markdown(f"### `{job['job_number']}`")
-            st.caption(f"{job['entity']} · {country}")
-        h2.metric("Complete", f"{s['pct']}%")
-        h3.metric("Done", s["done"])
-        h4.metric("Left", s["pending"] + s["in_progress"])
+    h1, h2, h3, h4 = st.columns([2, 1, 1, 1])
+    with h1:
+        st.markdown(f"### `{job['job_number']}`")
+        st.caption(f"{job['entity']} · {country}")
+    h2.metric("Complete", f"{s['pct']}%")
+    h3.metric("Done", s["done"])
+    h4.metric("Left", s["pending"] + s["in_progress"])
 
-        sub_overview, sub_docs, sub_check, sub_more = st.tabs(["Overview", "☁️ Documents (Cloud Stream)", "Checklist", "➕ Generate More"])
+    sub_overview, sub_docs, sub_check, sub_more = st.tabs(["Overview", "☁️ Documents (Cloud Stream)", "Checklist", "➕ Generate More"])
 
-        # ----- Overview -----
-        with sub_overview:
-            c1, c2 = st.columns(2)
-            with c1:
-                st.markdown("**Country profile**")
-                st.write(f"Complexity: **{view.get('complexity') or '—'}**")
-                st.write(f"Ports: **{view.get('ports') or '—'}**")
-                st.write(f"Language: **{view.get('languages') or '—'}**")
-            with c2:
-                st.markdown("**Phase snapshot**")
-                for phase in view["phases"]:
-                    n_done = sum(1 for d in phase["docs"] if d["saved_status"] in ("Done", "N/A"))
-                    n_tot = len(phase["docs"])
-                    label = phase["title"].split("(")[0].strip()
-                    st.progress(n_done / n_tot if n_tot else 0, text=f"{label}: {n_done}/{n_tot}")
-            if view.get("key_risks"):
-                st.warning(f"**Risks:** {view['key_risks']}")
+    # ----- Overview -----
+    with sub_overview:
+        c1, c2 = st.columns(2)
+        with c1:
+            st.markdown("**Country profile**")
+            st.write(f"Complexity: **{view.get('complexity') or '—'}**")
+            st.write(f"Ports: **{view.get('ports') or '—'}**")
+            st.write(f"Language: **{view.get('languages') or '—'}**")
+        with c2:
+            st.markdown("**Phase snapshot**")
+            for phase in view["phases"]:
+                n_done = sum(1 for d in phase["docs"] if d["saved_status"] in ("Done", "N/A"))
+                n_tot = len(phase["docs"])
+                label = phase["title"].split("(")[0].strip()
+                st.progress(n_done / n_tot if n_tot else 0, text=f"{label}: {n_done}/{n_tot}")
+        if view.get("key_risks"):
+            st.warning(f"**Risks:** {view['key_risks']}")
 
         # ----- Native Download Buttons (Cloud Stream) -----
         with sub_docs:
