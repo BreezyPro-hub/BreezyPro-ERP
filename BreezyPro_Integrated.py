@@ -1030,13 +1030,15 @@ elif page == "📂 Job Workspace & Checklist":
                         if bits:
                             st.caption(" · ".join(bits))
                     with right:
-                        new_st = st.selectbox(
-                            "Status",
-                            STATUS_OPTIONS,
-                            index=STATUS_OPTIONS.index(d["saved_status"]) if d["saved_status"] in STATUS_OPTIONS else 0,
-                            key=f"st_{d['key']}_{job['job_number']}",
-                            label_visibility="collapsed",
-                        )
+                    # Use a fallback key combination so it never crashes on unmapped countries
+                    safe_id = d.get('key', f"{phase_key}_{d.get('num', 0)}")
+                    new_st = st.selectbox(
+                        "Status",
+                        STATUS_OPTIONS,
+                        index=STATUS_OPTIONS.index(d["saved_status"]) if d["saved_status"] in STATUS_OPTIONS else 0,
+                        key=f"st_{safe_id}_{job['job_number']}",
+                        label_visibility="collapsed",
+                    )
                         if new_st != d["saved_status"]:
                             update_item_status(root, phase_key, d["num"], new_st)
                             st.rerun()
