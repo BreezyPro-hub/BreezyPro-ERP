@@ -356,11 +356,274 @@ if page == "📝 Dispatch & Job Entry":
     # Force the database value to act as text to prevent TypeErrors
     raw_hs = db_job.get("hs_code")
     v_hs = str(raw_hs) if raw_hs else "8430.41"
-    
     idx_hs = next((i for i, opt in enumerate(hs_code_list) if v_hs in opt), 0)
     
     v_pkg = db_job.get("package_type", "Units")
     v_gw = float(db_job.get("gross_weight") or 25000.0)
+    v_nw = float(db_job.get("net_weight") or 23000.0)
+    v_cbm = float(db_job.get("cbm") or 111.71)
+    
+    v_tmode = db_job.get("transport_mode", "Sea RO-RO")
+    v_inco = db_job.get("incoterms", "CIF")
+    v_fob = float(db_job.get("fob_value") or 150000.0)
+    v_freight = float(db_job.get("freight_cost") or 21113.19)
+    v_fdi = db_job.get("fdi_number", "")
+    
+    raw_date = db_job.get("job_date")
+    try:
+        v_date = datetime.strptime(str(raw_date), "%Y-%m-%d").date() if raw_date else datetime.today().date()
+    except:
+        try:
+            v_date = raw_date.date()
+        except:
+            v_date = datetime.today().date()
+    if not v_date:
+        v_date = datetime.today().date()
+
+    # --- SECTION 1: ROUTING & COMPLIANCE ---
+    st.subheader("📍 Routing & Statutory Compliance")
+    with st.container(border=True):
+        col_r1, col_r2 = st.columns(2)
+        with col_r1:
+            if entry_mode == "➕ Create New Job":
+                job_number = st.text_input("Job Reference (e.g., 03EXAF/2026-27)", value="")
+            else:
+                job_number = st.text_input("Job Reference", value=v_job_no, disabled=True)
+                
+            entity = st.selectbox("Operating Entity", ["ArkEx", "BreezyPro"], index=safe_idx(["ArkEx", "BreezyPro"], v_entity))
+            job_status = st.selectbox("Job Lifecycle Status", ["Draft", "Finalized", "Completed"])
+            job_date = st.date_input("Job Date", value=v_date)
+            origin = st.text_input("Origin", value=v_origin)
+            pol = st.selectbox("Port of Loading", ["Kamarajar / Ennore", "Chennai", "Mumbai"], index=safe_idx(["Kamarajar / Ennore", "Chennai", "Mumbai"], v_pol))
+            
+        with col_r2:
+            dest_country = st.selectbox("Destination Country", country_list, index=safe_idx(country_list, v_country))
+            
+            statutory_cert, statutory_license, tracking_note = None, None, None
+            rules = {}
+            if dest_country != "Other":
+                rules = compliance_db[dest_country]
+                pod = st.selectbox("Port of Discharge", rules["ports"], index=safe_idx(rules["ports"], v_pod))
+                st.info(f"**Compliance Alert:** {rules['risk']}")
+                
+                if rules["cert"]:
+                    statutory_cert = st.text_input(f"Required Certificate: {rules['cert']}")
+                if rules["license"]:
+                    statutory_license = st.text_input(f"Required License/Permit: {rules['license']}")
+                if rules["tracking"]:
+                    tracking_note = st.text_input(f"Cargo Tracking Note: {rules['tracking']}")
+            else:
+                pod = st.text_input("Enter Port of Discharge", value=v_pod)
+                statutory_license = st.text_input("Import License / FDI Number", value=v_fdi)
+
+    # --- SECTION 2: CARGO SPECIFICATIONS & DIMENSIONS ---
+    st.subheader("📦 Cargo Specifications & Dimensions")
+    with st.container(border=True):
+        col_c1, col_c2 = st.columns(2)
+        with col_c1:
+            cargo_desc = st.text_area("Commodity", value=v_cargo, height=110)
+            selected_hs = st.selectbox("HS Code", hs_code_list, index=idx_hs)
+            if selected_hs == "Custom/Other":
+                hs_code = st.text_input("Enter Custom HS Code", value=v_hs if idx_hs == 0 else "")
+            else:
+                hs_code = selected_hs.split(" - ")[0] 
+            package_type = st.selectbox("Package Type", ["Units", "Wooden Crates", "Pallets", "Containers"], index=safe_idx(["Units", "Wooden Crates", "Pallets", "Containers"], v_pkg))
+            
+            wt_c1, wt_c2 = st.columns(2)
+            with wt_c1:
+                gross_weight = st.number_input("Gross Weight (KGs)", min_value=0.0, step=0.1, value=v_gw)
+            with wt_c2:
+                net_weight = st.number_input("Net Weight (KGs)", min_value=0.0, step=0.1, value=v_nw)
+
+        with col_c2:
+            st.markdown("**CBM Calculator**")
+            dim_col1, dim_col2 = st.columns(2)
+            with dim_col1:
+                qty = st.number_input("Quantity", min_value=1, value=1)
+            with dim_col2:
+                dim_unit = st.selectbox("Unit", ["Meters", "Centimeters", "Inches"])
+                
+            d1, d2, d3 = st.columns(3)
+            l = d1.number_input("L", min_value=0.0, value=11.16)
+            w = d2.number_input("W", min_value=0.0, value=2.56)
+            h = d3.number_input("H", min_value=0.0, value=3.91)
+            
+            if dim_unit == "Meters":
+                raw_cbm = l * w * h * qty
+            elif dim_unit == "Centimeters":
+                raw_cbm = (l * w * h * qty) / 1000000.0
+            else:
+                raw_cbm = (l * w * h * qty) / 61023.744
+                
+            init_cbm = v_cbm if entry_mode == "✏️ Edit Existing / WIP" else float(round(raw_cbm, 2))
+            cbm = st.number_input("Billed Volume (CBM) - Actual", min_value=0.0, step=0.1, value=init_cbm)
+
+    # --- SECTION 3: FINANCIALS & COMMERCIAL TERMS ---
+    st.subheader("💰 Financials & Commercial Terms")
+    with st.container(border=True):
+        
+        curr_c1, curr_c2, _ = st.columns([2, 2, 4])
+        with curr_c1:
+            currency_mode = st.radio("Display Currency", ["USD ($)", "INR (₹)"], horizontal=True)
+        with curr_c2:
+            fx_rate = 1.0
+            if currency_mode == "INR (₹)":
+                fx_rate = st.number_input("Live USD→INR Exchange Rate", min_value=1.0, value=95.80, step=0.10)
+        
+        col_f1, col_f2 = st.columns(2)
+        
+        with col_f1:
+            st.markdown("**Commercial Routing & Value**")
+            transport_mode = st.selectbox("Transport Mode", ["Sea RO-RO", "Sea 40' Flat Rack", "Sea FCL", "Sea LCL", "Air"], index=safe_idx(["Sea RO-RO", "Sea 40' Flat Rack", "Sea FCL", "Sea LCL", "Air"], v_tmode))
+            incoterms = st.selectbox("Incoterms", ["CIF", "CFR", "FOB", "EXW"], index=safe_idx(["CIF", "CFR", "FOB", "EXW"], v_inco))
+            
+            lbl_curr = "INR" if currency_mode == "INR (₹)" else "USD"
+            fob_val_input = st.number_input(f"FOB Value ({lbl_curr})", min_value=0.0, step=100.0, value=float(round(v_fob * fx_rate, 2)))
+            
+        with col_f2:
+            st.markdown("**Freight & Handling Adjustments**")
+            
+            if entry_mode == "✏️ Edit Existing / WIP":
+                est_ocean = float(round(v_freight * fx_rate, 2))
+                est_origin = float(round(700.0 * fx_rate, 2))
+            else:
+                chargeable_cbm = max(cbm, gross_weight / 1000.0)
+                if transport_mode == "Sea RO-RO":
+                    base_ocean = cbm * 189.0
+                    base_origin = 700.0
+                elif transport_mode == "Sea 40' Flat Rack":
+                    base_ocean = 18833.0 * qty
+                    base_origin = 1611.0 * qty
+                elif transport_mode == "Sea LCL":
+                    base_ocean = chargeable_cbm * 120.0
+                    base_origin = 250.0 + (chargeable_cbm * 15.0)
+                elif transport_mode == "Sea FCL":
+                    base_ocean = 4500.0 * qty
+                    base_origin = 500.0 * qty
+                elif transport_mode == "Air":
+                    vol_kg = cbm * 167.0
+                    chargeable_kg = max(gross_weight, vol_kg)
+                    base_ocean = chargeable_kg * 4.50
+                    base_origin = 300.0
+                else:
+                    base_ocean = 6500.0
+                    base_origin = 700.0
+                    
+                est_ocean = float(round(base_ocean * fx_rate, 2))
+                est_origin = float(round(base_origin * fx_rate, 2))
+            
+            r_c1, r_c2 = st.columns(2)
+            with r_c1:
+                freight_cost_input = st.number_input(f"Ocean Freight ({lbl_curr})", value=est_ocean)
+            with r_c2:
+                origin_handling_input = st.number_input(f"Origin Handling ({lbl_curr})", value=est_origin)
+
+        db_fob = fob_val_input / fx_rate if currency_mode == "INR (₹)" else fob_val_input
+        db_freight = freight_cost_input / fx_rate if currency_mode == "INR (₹)" else freight_cost_input
+        db_origin = origin_handling_input / fx_rate if currency_mode == "INR (₹)" else origin_handling_input
+
+    st.markdown("<br>", unsafe_allow_html=True)
+    btn_text = "💾 Update Freight Job & Overwrite Documents" if entry_mode == "✏️ Edit Existing / WIP" else "💾 Save New Job & Run Compliance"
+    submitted = st.button(btn_text, type="primary", use_container_width=True)
+
+    if submitted:
+        if not job_number:
+            st.error("❌ Job Reference is required!")
+        elif dest_country != "Other" and rules.get("cert") and not statutory_cert:
+            st.error(f"❌ COMPLIANCE BLOCK: {rules['cert']} is strictly required for {dest_country}.")
+        elif dest_country != "Other" and rules.get("license") and not statutory_license:
+            st.error(f"❌ COMPLIANCE BLOCK: {rules['license']} is strictly required for {dest_country}.")
+        elif dest_country != "Other" and rules.get("tracking") and not tracking_note:
+            st.error(f"❌ COMPLIANCE BLOCK: {rules['tracking']} is strictly required for {dest_country}.")
+        else:
+            st.session_state["active_job"] = job_number
+            fdi_val = statutory_license if statutory_license else None
+            
+            insert_query = text("""
+                INSERT INTO freight_jobs (
+                    job_number, entity, job_date, transport_mode, cargo_description,
+                    origin, pol, pod, package_type, gross_weight, net_weight, cbm,
+                    incoterms, hs_code, fob_value, freight_cost, fdi_number
+                ) VALUES (
+                    :job_number, :entity, :job_date, :transport_mode, :cargo_desc,
+                    :origin, :pol, :pod, :package_type, :gross_weight, :net_weight, :cbm,
+                    :incoterms, :hs_code, :fob_value, :freight_cost, :fdi_number
+                )
+                ON CONFLICT (job_number) 
+                DO UPDATE SET 
+                    entity = EXCLUDED.entity,
+                    job_date = EXCLUDED.job_date,
+                    transport_mode = EXCLUDED.transport_mode,
+                    cargo_description = EXCLUDED.cargo_description,
+                    origin = EXCLUDED.origin,
+                    pol = EXCLUDED.pol,
+                    pod = EXCLUDED.pod,
+                    package_type = EXCLUDED.package_type,
+                    gross_weight = EXCLUDED.gross_weight,
+                    net_weight = EXCLUDED.net_weight,
+                    cbm = EXCLUDED.cbm,
+                    incoterms = EXCLUDED.incoterms,
+                    hs_code = EXCLUDED.hs_code,
+                    fob_value = EXCLUDED.fob_value,
+                    freight_cost = EXCLUDED.freight_cost,
+                    fdi_number = EXCLUDED.fdi_number;
+            """)
+            
+            params = {
+                "job_number": job_number, "entity": entity, "job_date": job_date, 
+                "transport_mode": transport_mode, "cargo_desc": cargo_desc,
+                "origin": origin, "pol": pol, "pod": pod, "package_type": package_type, 
+                "gross_weight": gross_weight, "net_weight": net_weight, "cbm": cbm,
+                "incoterms": incoterms, "hs_code": hs_code, 
+                "fob_value": db_fob, "freight_cost": db_freight, "fdi_number": fdi_val
+            }
+            
+            try:
+                with engine.begin() as conn:  
+                    conn.execute(insert_query, params)
+                
+                country_key = rules.get("raw_key") if rules else dest_country.upper().replace(" ", " ")
+                if dest_country != "Other" and dest_country in compliance_db:
+                    country_key = compliance_db[dest_country].get("raw_key", dest_country.upper())
+                else:
+                    country_key = dest_country.upper()
+                
+                job_data = {
+                    "job_number": job_number,
+                    "job_date": str(job_date),
+                    "entity": entity,
+                    "origin": origin,
+                    "pol": pol,
+                    "pod": pod,
+                    "dest_country": country_key,
+                    "transport_mode": transport_mode,
+                    "incoterms": incoterms,
+                    "cargo_description": cargo_desc,
+                    "hs_code": hs_code,
+                    "package_type": package_type,
+                    "gross_weight": f"{gross_weight:,.1f}",
+                    "net_weight": f"{net_weight:,.1f}",
+                    "cbm": f"{cbm:,.1f}",
+                    "fob_value": db_fob,
+                    "freight_cost": db_freight,
+                    "origin_handling": db_origin, 
+                }
+                try:
+                    with st.spinner("Syncing payload to Supabase cloud..."):
+                        result = create_job_and_docs(
+                            entity=entity,
+                            country=country_key,
+                            job_number=job_number,
+                            job_data=job_data,
+                        )
+                    st.success(f"✅ Compliance Passed. Job {job_number} saved + updated documents pushed to cloud.")
+                    st.info("Open **Job Workspace & Checklist** to download your refreshed documents directly from Supabase.")
+                except Exception as folder_err:
+                    st.success(f"✅ Job {job_number} saved to database.")
+                    st.warning(f"Folder/document generation issue: {folder_err}")
+            except Exception as e:
+                st.error(f"Database error: {e}")
+
 
 # --- PAGE 2: JOB LEDGER & STATUS ---
 elif page == "📊 Job Ledger & Status":
