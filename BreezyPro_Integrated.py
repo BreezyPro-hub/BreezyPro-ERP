@@ -445,19 +445,32 @@ if page == "📝 Dispatch & Job Entry":
                 dim_unit = st.selectbox("Unit", ["Meters", "Centimeters", "Inches"])
                 
             d1, d2, d3 = st.columns(3)
-            l = d1.number_input("L", min_value=0.0, value=11.16)
-            w = d2.number_input("W", min_value=0.0, value=2.56)
-            h = d3.number_input("H", min_value=0.0, value=3.91)
+        # Default to 0 so the calculator starts blank and forces live calculation
+        l = d1.number_input("L", min_value=0.0, value=11.40)
+        w = d2.number_input("W", min_value=0.0, value=2.47)
+        h = d3.number_input("H", min_value=0.0, value=3.81)
+        
+        if dim_unit == "Meters":
+            raw_cbm = l * w * h * qty
+        elif dim_unit == "Centimeters":
+            raw_cbm = (l * w * h * qty) / 1000000.0
+        else:
+            raw_cbm = (l * w * h * qty) / 61023.744
+        
+        calculated_cbm = float(round(raw_cbm, 2))
+        
+        # Show the live mathematical result instantly above the input box
+        st.markdown(f"> **Live Math:** `{l} x {w} x {h} x {qty} = {calculated_cbm} CBM`")
+        
+        # Smart Routing: If user manually changes dimensions, auto-update the CBM box. 
+        # Otherwise, keep the previously billed CBM from the database.
+        is_default_dims = (l == 11.40 and w == 2.47 and h == 3.81)
+        if entry_mode == "✏️ Edit Existing / WIP" and is_default_dims:
+            active_cbm = v_cbm
+        else:
+            active_cbm = calculated_cbm
             
-            if dim_unit == "Meters":
-                raw_cbm = l * w * h * qty
-            elif dim_unit == "Centimeters":
-                raw_cbm = (l * w * h * qty) / 1000000.0
-            else:
-                raw_cbm = (l * w * h * qty) / 61023.744
-                
-            init_cbm = v_cbm if entry_mode == "✏️ Edit Existing / WIP" else float(round(raw_cbm, 2))
-            cbm = st.number_input("Billed Volume (CBM) - Actual", min_value=0.0, step=0.1, value=init_cbm)
+        cbm = st.number_input("Billed Volume (CBM) - Actual", min_value=0.0, step=0.1, value=active_cbm)
 
     # --- SECTION 3: FINANCIALS & COMMERCIAL TERMS ---
     st.subheader("💰 Financials & Commercial Terms")
