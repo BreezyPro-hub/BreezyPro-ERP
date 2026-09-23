@@ -6,6 +6,7 @@ from email.mime.text import MIMEText
 from email.mime.base import MIMEBase
 from email import encoders
 from pathlib import Path
+from datetime import datetime
 
 # --- Phase-1 ERP modules ---
 ERP_ROOT = Path(__file__).resolve().parent
@@ -168,12 +169,8 @@ if not st.session_state["password_correct"]:
 # --- MAIN DASHBOARD (HIDDEN UNTIL LOGIN) ---
 # ==========================================
 
-# --- DATABASE CONNECTIONS ---
 if not DB_URI or not SUPABASE_URL or not SUPABASE_KEY:
-    st.error(
-        "Missing secrets. Set **DB_URI**, **SUPABASE_URL**, and **SUPABASE_KEY** "
-        "in `.streamlit/secrets.toml` (local) or Streamlit Cloud → App settings → Secrets."
-    )
+    st.error("Missing database secrets.")
     st.stop()
 
 @st.cache_resource
@@ -183,10 +180,8 @@ def init_connection():
 engine = init_connection()
 supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
 
-# --- ROBUST PDF & HTML GENERATION LOGIC ---
 def generate_export_documents(job_number: str):
     from pdf_templates import render_invoice_pdf, render_packing_pdf
-
     candidates = [job_number]
     if "/" in job_number:
         candidates.append(job_number.replace("/", "-"))
@@ -209,21 +204,13 @@ def generate_export_documents(job_number: str):
             resolved = cand
             break
     if not job:
-        return None, None, None, None, (
-            f"No data found for job {job_number} in database. "
-            "Copy the exact job_number from Job Ledger, or save the job in Dispatch first."
-        )
+        return None, None, None, None, f"No data found for job {job_number}."
 
     entity = job.get("entity") or "BreezyPro"
-    if "arkex" in str(entity).lower():
-        entity_key = "ArkEx"
-    else:
-        entity_key = "BreezyPro"
-
+    entity_key = "ArkEx" if "arkex" in str(entity).lower() else "BreezyPro"
     job = dict(job)
     job["job_number"] = job.get("job_number") or resolved
     payload = build_payload(job, entity_key)
-
     safe = str(job["job_number"]).replace("/", "-")
     inv_path = f"EXPORT_INVOICE_{safe}.pdf"
     pl_path = f"EXPORT_PACKING_LIST_{safe}.pdf"
@@ -232,22 +219,13 @@ def generate_export_documents(job_number: str):
         render_packing_pdf(payload, Path(pl_path))
     except Exception as e:
         return None, None, None, None, f"PDF generation failed: {e}"
-
     return None, None, inv_path, pl_path, None
 
-# --- EMAIL DISPATCH FUNCTION ---
 def send_documents_via_email(sender_email: str, sender_password: str, recipient_email: str, job_number: str, inv_path: str, pl_path: str):
-    SMTP_SERVER = "smtp.gmail.com"
-    SMTP_PORT = 587
-
+    SMTP_SERVER, SMTP_PORT = "smtp.gmail.com", 587
     msg = MIMEMultipart()
-    msg['From'] = sender_email
-    msg['To'] = recipient_email
-    msg['Subject'] = f"Export Documentation - Job Reference: {job_number}"
-
-    body = f"Dear Team,\n\nPlease find attached the Commercial Invoice and Packing List for export job {job_number}.\n\nBest regards,\nBreezyPro Logistics Operations"
-    msg.attach(MIMEText(body, 'plain'))
-
+    msg['From'], msg['To'], msg['Subject'] = sender_email, recipient_email, f"Export Documentation - Job Reference: {job_number}"
+    msg.attach(MIMEText(f"Dear Team,\n\nPlease find attached the Commercial Invoice and Packing List for export job {job_number}.\n\nBest regards,\nBreezyPro Logistics Operations", 'plain'))
     for file_path in [inv_path, pl_path]:
         if os.path.exists(file_path):
             with open(file_path, "rb") as attachment:
@@ -256,7 +234,6 @@ def send_documents_via_email(sender_email: str, sender_password: str, recipient_
             encoders.encode_base64(part)
             part.add_header('Content-Disposition', f"attachment; filename= {os.path.basename(file_path)}")
             msg.attach(part)
-
     try:
         server = smtplib.SMTP(SMTP_SERVER, SMTP_PORT)
         server.starttls()
@@ -288,9 +265,8 @@ else:
 
 # --- PAGE 1: CREATE JOB ---
 if page == "📝 Dispatch & Job Entry":
-    st.markdown("Log new export movements and enforce statutory compliance rules.")
-    st.divider()
-
+    st.markdown("Log new export movements, edit active jobs, and enforce statutory compliance rules.")
+    
     all_countries = list_countries()
     compliance_db = {}
     for c in all_countries:
@@ -299,48 +275,129 @@ if page == "📝 Dispatch & Job Entry":
         ports = [x.strip() for x in ports_str.replace("/", ",").split(",") if x.strip()]
         compliance_db[c.title() if c != "IVORY COAST" else "Ivory Coast"] = {
             "ports": ports or ["Main Port"],
-            "cert": None,
-            "license": None,
-            "tracking": None,
+            "cert": None, "license": None, "tracking": None,
             "risk": rules.get("key_risks") or "See full country checklist",
-            "complexity": rules.get("documentation_complexity"),
             "raw_key": c,
         }
+    country_list = sorted(compliance_db.keys()) + ["Other"]
 
+    # --- DB FETCH FOR AUTO-FILL ---
+    try:
+        with engine.connect() as conn:
+            db_records = conn.execute(text("SELECT * FROM freight_jobs ORDER BY job_date DESC")).mappings().fetchall()
+            db_jobs_dict = {row["job_number"]: dict(row) for row in db_records}
+    except Exception:
+        db_jobs_dict = {}
+
+    cloud_jobs = list_jobs()
+    cloud_jobs_map = {j["job_number"]: j["country"].replace("_", " ") for j in cloud_jobs}
+    job_options = list(db_jobs_dict.keys())
+
+    # --- TOP TOGGLE BAR ---
+    st.divider()
+    mode_c1, mode_c2 = st.columns([1, 2])
+    with mode_c1:
+        entry_mode = st.radio("Entry Mode", ["➕ Create New Job", "✏️ Edit Existing / WIP"], horizontal=True)
+        
+    with mode_c2:
+        if entry_mode == "✏️ Edit Existing / WIP":
+            if not job_options:
+                st.warning("No jobs found in database to edit.")
+                edit_target = None
+            else:
+                idx = 0
+                if st.session_state["active_job"] in job_options:
+                    idx = job_options.index(st.session_state["active_job"])
+                edit_target = st.selectbox("Select Active Job to Load & Edit", job_options, index=idx)
+                
+                # Sync global state if they pick a different job here
+                if edit_target and edit_target != st.session_state["active_job"]:
+                    st.session_state["active_job"] = edit_target
+                    st.rerun()
+        else:
+            edit_target = None
+
+    db_job = db_jobs_dict.get(edit_target, {}) if edit_target else {}
+
+    # --- VALUE RESOLVERS ---
+    def safe_idx(lst, val, default=0):
+        try:
+            if isinstance(val, str):
+                for i, item in enumerate(lst):
+                    if isinstance(item, str) and item.lower() == val.lower():
+                        return i
+            return lst.index(val)
+        except ValueError:
+            return default
+
+    v_job_no = db_job.get("job_number", "") if edit_target else ""
+    v_entity = db_job.get("entity", "ArkEx")
+    
+    v_country = "Other"
+    if edit_target:
+        c_raw = cloud_jobs_map.get(edit_target, "")
+        for c in country_list:
+            if c.upper() == c_raw.upper():
+                v_country = c
+                break
+
+    v_pod = db_job.get("pod", "")
+    v_origin = db_job.get("origin", "Thiruchengode, India")
+    v_pol = db_job.get("pol", "Kamarajar / Ennore")
+    
     hs_code_list = [
-        "8430.41 - Boring/Sinking Machinery (Self-Propelled)",
-        "8430.49 - Boring/Sinking Machinery (Not Self-Propelled)",
-        "8431.43 - Parts for Boring/Sinking Machinery",
-        "8705.90 - Special Purpose Motor Vehicles (Drilling Trucks)",
-        "9403.30 - Wooden Furniture (Office)",
-        "9403.40 - Wooden Furniture (Kitchen)",
-        "9403.50 - Wooden Furniture (Bedroom)",
-        "9403.60 - Other Wooden Furniture",
-        "Custom/Other"
+        "8430.41 - Boring/Sinking Machinery (Self-Propelled)", "8430.49 - Boring/Sinking Machinery (Not Self-Propelled)",
+        "8431.43 - Parts for Boring/Sinking Machinery", "8705.90 - Special Purpose Motor Vehicles (Drilling Trucks)",
+        "9403.30 - Wooden Furniture (Office)", "9403.40 - Wooden Furniture (Kitchen)",
+        "9403.50 - Wooden Furniture (Bedroom)", "9403.60 - Other Wooden Furniture", "Custom/Other"
     ]
+    v_cargo = db_job.get("cargo_description", "Truck-mounted borehole drilling rigs and accessories")
+    v_hs = db_job.get("hs_code", "8430.41")
+    idx_hs = next((i for i, opt in enumerate(hs_code_list) if v_hs in opt), 0)
+    
+    v_pkg = db_job.get("package_type", "Units")
+    v_gw = float(db_job.get("gross_weight") or 25000.0)
+    v_nw = float(db_job.get("net_weight") or 23000.0)
+    v_cbm = float(db_job.get("cbm") or 111.71)
+    
+    v_tmode = db_job.get("transport_mode", "Sea RO-RO")
+    v_inco = db_job.get("incoterms", "CIF")
+    v_fob = float(db_job.get("fob_value") or 150000.0)
+    v_freight = float(db_job.get("freight_cost") or 21113.19)
+    v_fdi = db_job.get("fdi_number", "")
+    
+    raw_date = db_job.get("job_date")
+    try:
+        v_date = datetime.strptime(raw_date, "%Y-%m-%d").date() if isinstance(raw_date, str) else raw_date
+    except:
+        v_date = datetime.today().date()
+    if not v_date:
+        v_date = datetime.today().date()
 
     # --- SECTION 1: ROUTING & COMPLIANCE ---
     st.subheader("📍 Routing & Statutory Compliance")
     with st.container(border=True):
         col_r1, col_r2 = st.columns(2)
         with col_r1:
-            job_number = st.text_input("Job Reference (e.g., 03EXAF/2026-27)", value=st.session_state["active_job"] if st.session_state["active_job"] else "")
-            entity = st.selectbox("Operating Entity", ["ArkEx", "BreezyPro"])
+            if entry_mode == "➕ Create New Job":
+                job_number = st.text_input("Job Reference (e.g., 03EXAF/2026-27)", value="")
+            else:
+                job_number = st.text_input("Job Reference", value=v_job_no, disabled=True)
+                
+            entity = st.selectbox("Operating Entity", ["ArkEx", "BreezyPro"], index=safe_idx(["ArkEx", "BreezyPro"], v_entity))
             job_status = st.selectbox("Job Lifecycle Status", ["Draft", "Finalized", "Completed"])
-            job_date = st.date_input("Job Date")
-            origin = st.text_input("Origin", value="Thiruchengode, India")
-            pol = st.selectbox("Port of Loading", ["Kamarajar / Ennore", "Chennai", "Mumbai"])
+            job_date = st.date_input("Job Date", value=v_date)
+            origin = st.text_input("Origin", value=v_origin)
+            pol = st.selectbox("Port of Loading", ["Kamarajar / Ennore", "Chennai", "Mumbai"], index=safe_idx(["Kamarajar / Ennore", "Chennai", "Mumbai"], v_pol))
             
         with col_r2:
-            country_list = sorted(compliance_db.keys()) + ["Other"]
-            dest_country = st.selectbox("Destination Country", country_list)
+            dest_country = st.selectbox("Destination Country", country_list, index=safe_idx(country_list, v_country))
             
             statutory_cert, statutory_license, tracking_note = None, None, None
             rules = {}
-            
             if dest_country != "Other":
                 rules = compliance_db[dest_country]
-                pod = st.selectbox("Port of Discharge", rules["ports"])
+                pod = st.selectbox("Port of Discharge", rules["ports"], index=safe_idx(rules["ports"], v_pod))
                 st.info(f"**Compliance Alert:** {rules['risk']}")
                 
                 if rules["cert"]:
@@ -350,27 +407,27 @@ if page == "📝 Dispatch & Job Entry":
                 if rules["tracking"]:
                     tracking_note = st.text_input(f"Cargo Tracking Note: {rules['tracking']}")
             else:
-                pod = st.text_input("Enter Port of Discharge")
-                statutory_license = st.text_input("Import License / FDI Number")
+                pod = st.text_input("Enter Port of Discharge", value=v_pod)
+                statutory_license = st.text_input("Import License / FDI Number", value=v_fdi)
 
     # --- SECTION 2: CARGO SPECIFICATIONS & DIMENSIONS ---
     st.subheader("📦 Cargo Specifications & Dimensions")
     with st.container(border=True):
         col_c1, col_c2 = st.columns(2)
         with col_c1:
-            cargo_desc = st.text_area("Commodity", value="Truck-mounted borehole drilling rigs and accessories", height=110)
-            selected_hs = st.selectbox("HS Code", hs_code_list)
+            cargo_desc = st.text_area("Commodity", value=v_cargo, height=110)
+            selected_hs = st.selectbox("HS Code", hs_code_list, index=idx_hs)
             if selected_hs == "Custom/Other":
-                hs_code = st.text_input("Enter Custom HS Code")
+                hs_code = st.text_input("Enter Custom HS Code", value=v_hs if idx_hs == 0 else "")
             else:
                 hs_code = selected_hs.split(" - ")[0] 
-            package_type = st.selectbox("Package Type", ["Units", "Wooden Crates", "Pallets", "Containers"])
+            package_type = st.selectbox("Package Type", ["Units", "Wooden Crates", "Pallets", "Containers"], index=safe_idx(["Units", "Wooden Crates", "Pallets", "Containers"], v_pkg))
             
             wt_c1, wt_c2 = st.columns(2)
             with wt_c1:
-                gross_weight = st.number_input("Gross Weight (KGs)", min_value=0.0, step=0.1, value=25000.0)
+                gross_weight = st.number_input("Gross Weight (KGs)", min_value=0.0, step=0.1, value=v_gw)
             with wt_c2:
-                net_weight = st.number_input("Net Weight (KGs)", min_value=0.0, step=0.1, value=23000.0)
+                net_weight = st.number_input("Net Weight (KGs)", min_value=0.0, step=0.1, value=v_nw)
 
         with col_c2:
             st.markdown("**CBM Calculator**")
@@ -392,8 +449,9 @@ if page == "📝 Dispatch & Job Entry":
             else:
                 raw_cbm = (l * w * h * qty) / 61023.744
                 
-            rounded_raw_cbm = float(round(raw_cbm, 2))
-            cbm = st.number_input("Billed Volume (CBM) - Actual", min_value=0.0, step=0.1, value=rounded_raw_cbm, key=f"cbm_val_{rounded_raw_cbm}")
+            # If editing, use the saved CBM rather than the L/W/H default
+            init_cbm = v_cbm if entry_mode == "✏️ Edit Existing / WIP" else float(round(raw_cbm, 2))
+            cbm = st.number_input("Billed Volume (CBM) - Actual", min_value=0.0, step=0.1, value=init_cbm)
 
     # --- SECTION 3: FINANCIALS & COMMERCIAL TERMS ---
     st.subheader("💰 Financials & Commercial Terms")
@@ -411,54 +469,59 @@ if page == "📝 Dispatch & Job Entry":
         
         with col_f1:
             st.markdown("**Commercial Routing & Value**")
-            transport_mode = st.selectbox("Transport Mode", ["Sea RO-RO", "Sea 40' Flat Rack", "Sea FCL", "Sea LCL", "Air"])
-            incoterms = st.selectbox("Incoterms", ["CIF", "CFR", "FOB", "EXW"])
+            transport_mode = st.selectbox("Transport Mode", ["Sea RO-RO", "Sea 40' Flat Rack", "Sea FCL", "Sea LCL", "Air"], index=safe_idx(["Sea RO-RO", "Sea 40' Flat Rack", "Sea FCL", "Sea LCL", "Air"], v_tmode))
+            incoterms = st.selectbox("Incoterms", ["CIF", "CFR", "FOB", "EXW"], index=safe_idx(["CIF", "CFR", "FOB", "EXW"], v_inco))
             
             lbl_curr = "INR" if currency_mode == "INR (₹)" else "USD"
-            fob_default = float(round(150000.0 * fx_rate, 2))
-            fob_val_input = st.number_input(f"FOB Value ({lbl_curr})", min_value=0.0, step=100.0, value=fob_default)
+            # Multiply DB value by fx_rate if user toggles to INR
+            fob_val_input = st.number_input(f"FOB Value ({lbl_curr})", min_value=0.0, step=100.0, value=float(round(v_fob * fx_rate, 2)))
             
         with col_f2:
             st.markdown("**Freight & Handling Adjustments**")
             
-            chargeable_cbm = max(cbm, gross_weight / 1000.0)
-            
-            if transport_mode == "Sea RO-RO":
-                base_ocean = cbm * 189.0
-                base_origin = 700.0
-            elif transport_mode == "Sea 40' Flat Rack":
-                base_ocean = 18833.0 * qty
-                base_origin = 1611.0 * qty
-            elif transport_mode == "Sea LCL":
-                base_ocean = chargeable_cbm * 120.0
-                base_origin = 250.0 + (chargeable_cbm * 15.0)
-            elif transport_mode == "Sea FCL":
-                base_ocean = 4500.0 * qty
-                base_origin = 500.0 * qty
-            elif transport_mode == "Air":
-                vol_kg = cbm * 167.0
-                chargeable_kg = max(gross_weight, vol_kg)
-                base_ocean = chargeable_kg * 4.50
-                base_origin = 300.0
+            # If editing, use saved DB freight instead of recalculating baseline
+            if entry_mode == "✏️ Edit Existing / WIP":
+                est_ocean = float(round(v_freight * fx_rate, 2))
+                est_origin = float(round(700.0 * fx_rate, 2)) # Origin defaults to 700 USD equivalent
             else:
-                base_ocean = 6500.0
-                base_origin = 700.0
-                
-            est_ocean = float(round(base_ocean * fx_rate, 2))
-            est_origin = float(round(base_origin * fx_rate, 2))
+                chargeable_cbm = max(cbm, gross_weight / 1000.0)
+                if transport_mode == "Sea RO-RO":
+                    base_ocean = cbm * 189.0
+                    base_origin = 700.0
+                elif transport_mode == "Sea 40' Flat Rack":
+                    base_ocean = 18833.0 * qty
+                    base_origin = 1611.0 * qty
+                elif transport_mode == "Sea LCL":
+                    base_ocean = chargeable_cbm * 120.0
+                    base_origin = 250.0 + (chargeable_cbm * 15.0)
+                elif transport_mode == "Sea FCL":
+                    base_ocean = 4500.0 * qty
+                    base_origin = 500.0 * qty
+                elif transport_mode == "Air":
+                    vol_kg = cbm * 167.0
+                    chargeable_kg = max(gross_weight, vol_kg)
+                    base_ocean = chargeable_kg * 4.50
+                    base_origin = 300.0
+                else:
+                    base_ocean = 6500.0
+                    base_origin = 700.0
+                    
+                est_ocean = float(round(base_ocean * fx_rate, 2))
+                est_origin = float(round(base_origin * fx_rate, 2))
             
             r_c1, r_c2 = st.columns(2)
             with r_c1:
-                freight_cost_input = st.number_input(f"Ocean Freight ({lbl_curr})", value=est_ocean, key=f"of_{est_ocean}")
+                freight_cost_input = st.number_input(f"Ocean Freight ({lbl_curr})", value=est_ocean)
             with r_c2:
-                origin_handling_input = st.number_input(f"Origin Handling ({lbl_curr})", value=est_origin, key=f"oh_{est_origin}")
+                origin_handling_input = st.number_input(f"Origin Handling ({lbl_curr})", value=est_origin)
 
         db_fob = fob_val_input / fx_rate if currency_mode == "INR (₹)" else fob_val_input
         db_freight = freight_cost_input / fx_rate if currency_mode == "INR (₹)" else freight_cost_input
         db_origin = origin_handling_input / fx_rate if currency_mode == "INR (₹)" else origin_handling_input
 
     st.markdown("<br>", unsafe_allow_html=True)
-    submitted = st.button("💾 Save Freight Job & Run Compliance Check", type="primary", use_container_width=True)
+    btn_text = "💾 Update Freight Job & Overwrite Documents" if entry_mode == "✏️ Edit Existing / WIP" else "💾 Save New Job & Run Compliance"
+    submitted = st.button(btn_text, type="primary", use_container_width=True)
 
     if submitted:
         if not job_number:
@@ -487,12 +550,21 @@ if page == "📝 Dispatch & Job Entry":
                 ON CONFLICT (job_number) 
                 DO UPDATE SET 
                     entity = EXCLUDED.entity,
+                    job_date = EXCLUDED.job_date,
+                    transport_mode = EXCLUDED.transport_mode,
                     cargo_description = EXCLUDED.cargo_description,
+                    origin = EXCLUDED.origin,
+                    pol = EXCLUDED.pol,
+                    pod = EXCLUDED.pod,
+                    package_type = EXCLUDED.package_type,
                     gross_weight = EXCLUDED.gross_weight,
                     net_weight = EXCLUDED.net_weight,
                     cbm = EXCLUDED.cbm,
+                    incoterms = EXCLUDED.incoterms,
+                    hs_code = EXCLUDED.hs_code,
                     fob_value = EXCLUDED.fob_value,
-                    freight_cost = EXCLUDED.freight_cost;
+                    freight_cost = EXCLUDED.freight_cost,
+                    fdi_number = EXCLUDED.fdi_number;
             """)
             
             params = {
@@ -542,17 +614,8 @@ if page == "📝 Dispatch & Job Entry":
                             job_number=job_number,
                             job_data=job_data,
                         )
-                    st.success(f"✅ Compliance Passed. Job {job_number} ({job_status}) logged + documents pushed to cloud.")
-                    if result.get("country_rules_summary"):
-                        s = result["country_rules_summary"]
-                        st.caption(f"Country complexity: **{s.get('complexity')}**  ·  Pre-shipment docs: {s.get('pre_shipment_count')}  ·  Risk: {(s.get('key_risks') or '')[:120]}...")
-                    docs_made = [Path(g["pdf"]).name for g in result.get("generated", []) if g.get("pdf")]
-                    if docs_made:
-                        st.caption("Generated: " + ", ".join(docs_made))
-                    for g in result.get("generated", []):
-                        if g.get("error"):
-                            st.warning(f"Doc error ({g.get('template')}): {g['error']}")
-                    st.info("Open **Job Workspace & Checklist** to download documents directly from Supabase.")
+                    st.success(f"✅ Compliance Passed. Job {job_number} saved + updated documents pushed to cloud.")
+                    st.info("Open **Job Workspace & Checklist** to download your refreshed documents directly from Supabase.")
                 except Exception as folder_err:
                     st.success(f"✅ Job {job_number} saved to database.")
                     st.warning(f"Folder/document generation issue: {folder_err}")
@@ -623,7 +686,6 @@ elif page == "📊 Job Ledger & Status":
             st.markdown("#### Open Job Detail")
             job_options = display_df['job_number'].astype(str).tolist()
             if job_options:
-                # Find index for global state
                 idx = 0
                 if st.session_state["active_job"] in job_options:
                     idx = job_options.index(st.session_state["active_job"]) + 1
@@ -637,7 +699,7 @@ elif page == "📊 Job Ledger & Status":
                 if selected_job_no and selected_job_no != "— Select job —":
                     if st.session_state["active_job"] != selected_job_no:
                         st.session_state["active_job"] = selected_job_no
-                        st.rerun() # Refresh sidebar immediately
+                        st.rerun() 
                     
                     row = display_df[display_df['job_number'].astype(str) == selected_job_no].iloc[0]
                     with st.container(border=True):
@@ -674,7 +736,6 @@ elif page == "📊 Job Ledger & Status":
 elif page == "📄 Export Document Generator":
     st.markdown("Generate **Export Invoice** and **Export Packing List** (standard India export layout) from job data.")
     
-    # --- DOWNLOAD RAW TEMPLATES ---
     with st.expander("📥 Download Blank Master Templates", expanded=False):
         st.caption("Download the raw Excel templates to calculate manual quotes outside the system.")
         t_c1, t_c2 = st.columns(2)
@@ -778,7 +839,6 @@ elif page == "📂 Job Workspace & Checklist":
         selected = st.selectbox("Job", job_labels, index=idx, key="ws_job_select")
         job = jobs[job_labels.index(selected)]
         
-        # Update active job globally if changed here
         if job["job_number"] != st.session_state["active_job"]:
             st.session_state["active_job"] = job["job_number"]
             st.rerun()
@@ -824,24 +884,20 @@ elif page == "📂 Job Workspace & Checklist":
         # ----- Documents (Cloud Sync) -----
         with sub_docs:
             cloud_prefix = job.get("cloud_path")
-            
             phase_titles = {
                 "A_Pre_Shipment": "A · Pre-Shipment",
                 "B_Shipment_Customs_Port": "B · Shipment / Customs",
                 "C_Post_Shipment_Bank_Buyer": "C · Post-Shipment / Bank",
                 "D_Buyer_Side_Verify": "D · Buyer-Side",
             }
-            
             found_files = False
             
             if cloud_prefix:
                 for phase_key, phase_label in phase_titles.items():
                     phase_path = f"{cloud_prefix}/{phase_key}"
                     try:
-                        # Fetch contents of the specific phase folder directly from Supabase S3 bucket
                         objects = supabase.storage.from_("breezypro-docs").list(path=phase_path)
                         valid_files = [obj for obj in objects if obj.get("name") and not obj.get("name").startswith(".")]
-                        
                         if valid_files:
                             found_files = True
                             st.markdown(f"**{phase_label}**")
@@ -849,12 +905,10 @@ elif page == "📂 Job Workspace & Checklist":
                                 c1, c2 = st.columns([5, 1])
                                 c1.write(obj["name"])
                                 file_path = f"{phase_path}/{obj['name']}"
-                                
-                                # Generate the secure public URL for immediate download
                                 public_url = supabase.storage.from_("breezypro-docs").get_public_url(file_path) + "?download="
                                 c2.link_button("Download", public_url, use_container_width=True)
                     except Exception as e:
-                        pass # Folder might not exist yet if no files generated for this phase
+                        pass 
 
             if not found_files:
                 st.info("No documents found in the cloud yet. Save the job from Dispatch or use Export Document Generator.")
@@ -913,7 +967,6 @@ elif page == "📂 Job Workspace & Checklist":
                 "fields relevant to the document you need and generate it on demand."
             )
 
-            # Explicit list to replace the old radio button
             doc_choice = st.selectbox(
                 "Document to generate",
                 ["DDP Quotation (RO-RO)", "DDP Quotation (Flat Rack)", "Document Handover Letter", "Tax Invoice", "Foreign Remittance"],
