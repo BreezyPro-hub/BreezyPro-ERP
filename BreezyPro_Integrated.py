@@ -310,7 +310,6 @@ if page == "📝 Dispatch & Job Entry":
                     idx = job_options.index(st.session_state["active_job"])
                 edit_target = st.selectbox("Select Active Job to Load & Edit", job_options, index=idx)
                 
-                # Sync global state if they pick a different job here
                 if edit_target and edit_target != st.session_state["active_job"]:
                     st.session_state["active_job"] = edit_target
                     st.rerun()
@@ -352,8 +351,6 @@ if page == "📝 Dispatch & Job Entry":
         "9403.50 - Wooden Furniture (Bedroom)", "9403.60 - Other Wooden Furniture", "Custom/Other"
     ]
     v_cargo = db_job.get("cargo_description", "Truck-mounted borehole drilling rigs and accessories")
-    
-    # Force the database value to act as text to prevent TypeErrors
     raw_hs = db_job.get("hs_code")
     v_hs = str(raw_hs) if raw_hs else "8430.41"
     idx_hs = next((i for i, opt in enumerate(hs_code_list) if v_hs in opt), 0)
@@ -907,7 +904,12 @@ elif page == "📂 Job Workspace & Checklist":
                                 c1, c2 = st.columns([5, 1])
                                 c1.write(obj["name"])
                                 file_path = f"{phase_path}/{obj['name']}"
-                                public_url = supabase.storage.from_("breezypro-docs").get_public_url(file_path) + "?download="
+                                
+                                import urllib.parse
+                                import time
+                                encoded_name = urllib.parse.quote(obj["name"])
+                                cache_buster = int(time.time())
+                                public_url = supabase.storage.from_("breezypro-docs").get_public_url(file_path) + f"?download={encoded_name}&cb={cache_buster}"
                                 c2.link_button("Download", public_url, use_container_width=True)
                     except Exception as e:
                         pass 
