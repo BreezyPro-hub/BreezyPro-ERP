@@ -141,6 +141,8 @@ SUPABASE_KEY = _secret("SUPABASE_KEY", "")
 # --- INITIALIZE SESSION STATE ---
 if "password_correct" not in st.session_state:
     st.session_state["password_correct"] = False
+if "active_job" not in st.session_state:
+    st.session_state["active_job"] = None
 
 # --- GATEKEEPER LOGIN SCREEN ---
 if not st.session_state["password_correct"]:
@@ -266,7 +268,7 @@ def send_documents_via_email(sender_email: str, sender_password: str, recipient_
         return False, str(e)
 
 
-# --- SIDEBAR NAVIGATION ---
+# --- SIDEBAR NAVIGATION & GLOBAL STATE ---
 st.title("BreezyPro Operations Dashboard")
 PAGES = [
     "📝 Dispatch & Job Entry",
@@ -275,6 +277,13 @@ PAGES = [
     "📂 Job Workspace & Checklist",
 ]
 page = st.sidebar.radio("Navigate", PAGES, key="nav_page")
+
+# GLOBAL ACTIVE JOB DISPLAY
+st.sidebar.divider()
+if st.session_state["active_job"]:
+    st.sidebar.success(f"📌 **Active Job:**\n\n`{st.session_state['active_job']}`")
+else:
+    st.sidebar.info("📌 **No Job Selected**\n\nSelect a job in the Ledger or Workspace to set it globally.")
 
 
 # --- PAGE 1: CREATE JOB ---
@@ -297,8 +306,6 @@ if page == "📝 Dispatch & Job Entry":
             "complexity": rules.get("documentation_complexity"),
             "raw_key": c,
         }
-    if "South Africa" not in compliance_db and "SOUTH AFRICA" in [k.upper() for k in compliance_db]:
-        pass
 
     hs_code_list = [
         "8430.41 - Boring/Sinking Machinery (Self-Propelled)",
@@ -317,7 +324,7 @@ if page == "📝 Dispatch & Job Entry":
     with st.container(border=True):
         col_r1, col_r2 = st.columns(2)
         with col_r1:
-            job_number = st.text_input("Job Reference (e.g., 03EXAF/2026-27)")
+            job_number = st.text_input("Job Reference (e.g., 03EXAF/2026-27)", value=st.session_state["active_job"] if st.session_state["active_job"] else "")
             entity = st.selectbox("Operating Entity", ["ArkEx", "BreezyPro"])
             job_status = st.selectbox("Job Lifecycle Status", ["Draft", "Finalized", "Completed"])
             job_date = st.date_input("Job Date")
@@ -463,6 +470,8 @@ if page == "📝 Dispatch & Job Entry":
         elif dest_country != "Other" and rules.get("tracking") and not tracking_note:
             st.error(f"❌ COMPLIANCE BLOCK: {rules['tracking']} is strictly required for {dest_country}.")
         else:
+            # SAVE TO GLOBAL STATE
+            st.session_state["active_job"] = job_number
             fdi_val = statutory_license if statutory_license else None
             
             insert_query = text("""
@@ -554,7 +563,7 @@ if page == "📝 Dispatch & Job Entry":
 # --- PAGE 2: JOB LEDGER & STATUS ---
 elif page == "📊 Job Ledger & Status":
     st.subheader("📊 Operational Job Ledger & Status Tracking")
-    st.markdown("Filter jobs below, then **select a job** to open its detail panel.")
+    st.markdown("Filter jobs below, then **select a job** to open its detail panel and set it as active.")
     st.divider()
 
     try:
@@ -614,12 +623,22 @@ elif page == "📊 Job Ledger & Status":
             st.markdown("#### Open Job Detail")
             job_options = display_df['job_number'].astype(str).tolist()
             if job_options:
+                # Find index for global state
+                idx = 0
+                if st.session_state["active_job"] in job_options:
+                    idx = job_options.index(st.session_state["active_job"]) + 1
+                
                 selected_job_no = st.selectbox(
-                    "Select a job to view full details",
+                    "Select a job to view full details & set it as the active job",
                     options=["— Select job —"] + job_options,
+                    index=idx,
                     key="ledger_job_select"
                 )
                 if selected_job_no and selected_job_no != "— Select job —":
+                    if st.session_state["active_job"] != selected_job_no:
+                        st.session_state["active_job"] = selected_job_no
+                        st.rerun() # Refresh sidebar immediately
+                    
                     row = display_df[display_df['job_number'].astype(str) == selected_job_no].iloc[0]
                     with st.container(border=True):
                         c1, c2, c3 = st.columns(3)
@@ -682,11 +701,14 @@ elif page == "📄 Export Document Generator":
 
     col_input, _ = st.columns([1, 1])
     with col_input:
-        job_input = st.text_input("Job Number", value="01EXSA/2026-27")
+        job_input = st.text_input("Job Number", value=st.session_state["active_job"] if st.session_state["active_job"] else "")
         preview_clicked = st.button("Generate PDFs", type="primary")
 
     if preview_clicked or "inv_file" in st.session_state:
         if preview_clicked:
+            if job_input != st.session_state["active_job"]:
+                st.session_state["active_job"] = job_input
+                st.rerun()
             with st.spinner("Building Export Invoice and Packing List..."):
                 inv_html, pl_html, inv_file, pl_file, error = generate_export_documents(job_input)
                 if error:
@@ -745,13 +767,25 @@ elif page == "📂 Job Workspace & Checklist":
         st.info("No active jobs found in Supabase Storage. Create a job in **Dispatch & Job Entry** first.")
     else:
         job_labels = [f"{j['entity']}  |  {j['country']}  |  {j['job_number']}" for j in jobs]
-        selected = st.selectbox("Job", job_labels, key="ws_job_select")
+        
+        idx = 0
+        if st.session_state["active_job"]:
+            for i, j in enumerate(jobs):
+                if j["job_number"] == st.session_state["active_job"]:
+                    idx = i
+                    break
+                    
+        selected = st.selectbox("Job", job_labels, index=idx, key="ws_job_select")
         job = jobs[job_labels.index(selected)]
+        
+        # Update active job globally if changed here
+        if job["job_number"] != st.session_state["active_job"]:
+            st.session_state["active_job"] = job["job_number"]
+            st.rerun()
+
         root = Path(job["path"])
         country = job["country"].replace("_", " ")
         
-        # NOTE: Checklist relies on local JSON structure. 
-        # Future enhancement needed to read/write JSON checklists to Supabase.
         try:
             view = build_checklist_view(country, root)
             s = view["summary"]
