@@ -351,7 +351,7 @@ if page == "📝 Dispatch & Job Entry":
         "9403.30 - Wooden Furniture (Office)", "9403.40 - Wooden Furniture (Kitchen)",
         "9403.50 - Wooden Furniture (Bedroom)", "9403.60 - Other Wooden Furniture", "Custom/Other"
     ]
-v_cargo = db_job.get("cargo_description", "Truck-mounted borehole drilling rigs and accessories")
+    v_cargo = db_job.get("cargo_description", "Truck-mounted borehole drilling rigs and accessories")
     
     # Force the database value to act as text to prevent TypeErrors
     raw_hs = db_job.get("hs_code")
