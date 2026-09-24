@@ -910,14 +910,16 @@ elif page == "📂 Job Workspace & Checklist":
                 doc_choice = st.selectbox(
                     "Select Phase & Document",
                     [
-                        "--- PHASE 1: PRE-SHIPMENT ---",
+                        "--- 1. PRE-SHIPMENT (Origin) ---",
                         "Commercial Quotation (RO-RO)", 
                         "Commercial Quotation (Flat Rack)", 
-                        "--- PHASE 3: CUSTOMS & PORT ---",
+                        "--- 2. INLAND TRANSIT ---",
+                        "--- 3. CUSTOMS & PORT ---",
                         "Tax Invoice", 
-                        "--- PHASE 4: POST-SHIPMENT (Doc & Banking) ---",
+                        "--- 4. POST-SHIPMENT (Doc) ---",
                         "Document Handover Letter", 
-                        "Foreign Remittance"
+                        "Foreign Remittance",
+                        "--- 5. CLOSURE ---"
                     ],
                     key="more_doc_choice",
                 )
