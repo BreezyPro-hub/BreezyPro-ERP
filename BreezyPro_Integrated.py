@@ -268,37 +268,27 @@ if st.session_state["active_job"]:
 else:
     st.sidebar.info("📌 **No Job Selected**\n\nSelect a job in the Ledger or Workspace to set it globally.")
 
-# --- GLOBAL UTILITIES ---
-st.sidebar.divider()
-with st.sidebar.expander("📥 Blank Master Templates", expanded=False):
-    st.caption("Raw Excel templates for manual offline quotes.")
-    template_dir = ERP_ROOT / "00_Masters" / "Templates" / "Common"
-    fr_file = template_dir / "CLEAN_DDP_FR_Template.xlsx"
-    roro_file = template_dir / "CLEAN_DDP_RORO_Template.xlsx"
-    if roro_file.exists():
-        with open(roro_file, "rb") as f: st.download_button("🚢 DDP (RO-RO)", f, file_name=roro_file.name, use_container_width=True)
-    if fr_file.exists():
-        with open(fr_file, "rb") as f: st.download_button("🏗️ DDP (Flat Rack)", f, file_name=fr_file.name, use_container_width=True)
-
 
 # --- PAGE 1: CREATE JOB ---
 if page == "📝 Dispatch & Job Entry":
     st.markdown("Log new export movements, edit active jobs, and enforce statutory compliance rules.")
     
-    all_countries = list_countries()
-    compliance_db = {}
-    for c in all_countries:
-        rules = get_country(c) or {}
-        ports_str = rules.get("main_ports") or "Main port"
-        ports = [x.strip() for x in ports_str.replace("/", ",").split(",") if x.strip()]
-        compliance_db[c.title() if c != "IVORY COAST" else "Ivory Coast"] = {
-            "ports": ports or ["Main Port"],
-            "cert": None, "license": None, "tracking": None,
-            "risk": rules.get("key_risks") or "See full country checklist",
-            "raw_key": c,
-        }
-    country_list = sorted(compliance_db.keys()) + ["Other"]
+    # --- OFFLINE QUOTATION TOOLS ---
+    with st.expander("🧮 Offline DDP Quotation Tools", expanded=False):
+        st.caption("Use these raw Excel templates to calculate manual door-to-door quotes before creating an official job.")
+        t_c1, t_c2 = st.columns(2)
+        template_dir = ERP_ROOT / "00_Masters" / "Templates" / "Common"
+        fr_file = template_dir / "CLEAN_DDP_FR_Template.xlsx"
+        roro_file = template_dir / "CLEAN_DDP_RORO_Template.xlsx"
+        with t_c1:
+            if roro_file.exists():
+                with open(roro_file, "rb") as f: st.download_button("🚢 Download DDP (RO-RO) Template", f, file_name=roro_file.name, use_container_width=True)
+        with t_c2:
+            if fr_file.exists():
+                with open(fr_file, "rb") as f: st.download_button("🏗️ Download DDP (Flat Rack) Template", f, file_name=fr_file.name, use_container_width=True)
 
+    all_countries = list_countries()
+    
     # --- DB FETCH FOR AUTO-FILL ---
     try:
         with engine.connect() as conn:
