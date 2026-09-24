@@ -6,7 +6,7 @@ import openpyxl
 TEMPLATE_DIR = Path(__file__).resolve().parent.parent / "00_Masters" / "Templates" / "Common"
 
 def inject_common_data(ws, payload):
-    """Injects the standard routing and compliance data into the exact cell coordinates."""
+    """Injects the standard routing and compliance data into exact cell coordinates."""
     # Header Info
     ws['D3'] = f"INVOICE NO & DATE: {payload.get('job_number', '')}\nDATE {payload.get('job_date', '')}"
     ws['G3'] = f"EXPORTER’S REF: {payload.get('job_number', '')}"
@@ -52,16 +52,13 @@ def fill_export_invoice(payload, output_path):
     wb = openpyxl.load_workbook(template_path)
     ws = wb.active
     
-    # Inject routing data
     inject_common_data(ws, payload)
     
-    # Inject financial data specific to Invoice
     ws['G23'] = payload.get('fob_value', '0.00')
     ws['H23'] = payload.get('invoice_total', '0.00')
     ws['H38'] = payload.get('invoice_total', '0.00')
     ws['E37'] = f"{payload.get('incoterms', 'CIF')} {payload.get('pod', '')} IN U.S. DOLLARS"
     
-    # Save output
     wb.save(output_path)
     return output_path
 
@@ -75,16 +72,17 @@ def fill_export_packing_list(payload, output_path):
     wb = openpyxl.load_workbook(template_path)
     ws = wb.active
     
-    # Inject routing data
     inject_common_data(ws, payload)
     
-    # Inject weight data specific to Packing List (overwriting where financials used to be)
+    # Override Header to say Packing List
+    ws['D3'] = f"PACKING LIST NO & DATE: {payload.get('job_number', '')}\nDATE {payload.get('job_date', '')}"
+    
+    # Inject weight data specific to Packing List
     ws['G20'] = "GROSS WEIGHT"
     ws['H20'] = "NET WEIGHT"
     ws['G23'] = f"{payload.get('gross_weight', '0.0')} KGS"
     ws['H23'] = f"{payload.get('net_weight', '0.0')} KGS"
     ws['H38'] = f"{payload.get('net_weight', '0.0')} KGS"
     
-    # Save output
     wb.save(output_path)
     return output_path
