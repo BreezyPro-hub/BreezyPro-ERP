@@ -462,10 +462,9 @@ if page == "📝 Dispatch & Job Entry":
                 dim_unit = st.selectbox("Unit", ["Meters", "Centimeters", "Inches"])
                 
             d1, d2, d3 = st.columns(3)
-            # Default to 0 so the calculator starts blank and forces live calculation
-            l = d1.number_input("L", min_value=0.0, value=11.40)
-            w = d2.number_input("W", min_value=0.0, value=2.47)
-            h = d3.number_input("H", min_value=0.0, value=3.81)
+            l = d1.number_input("L", min_value=0.0, value=11.16)
+            w = d2.number_input("W", min_value=0.0, value=2.56)
+            h = d3.number_input("H", min_value=0.0, value=3.91)
             
             if dim_unit == "Meters":
                 raw_cbm = l * w * h * qty
@@ -473,21 +472,9 @@ if page == "📝 Dispatch & Job Entry":
                 raw_cbm = (l * w * h * qty) / 1000000.0
             else:
                 raw_cbm = (l * w * h * qty) / 61023.744
-            
-            calculated_cbm = float(round(raw_cbm, 2))
-            
-            # Show the live mathematical result instantly above the input box
-            st.markdown(f"> **Live Math:** `{l} x {w} x {h} x {qty} = {calculated_cbm} CBM`")
-            
-            # Smart Routing: If user manually changes dimensions, auto-update the CBM box. 
-            # Otherwise, keep the previously billed CBM from the database.
-            is_default_dims = (l == 11.40 and w == 2.47 and h == 3.81)
-            if entry_mode == "✏️ Edit Existing / WIP" and is_default_dims:
-                active_cbm = v_cbm
-            else:
-                active_cbm = calculated_cbm
                 
-            cbm = st.number_input("Billed Volume (CBM) - Actual", min_value=0.0, step=0.1, value=active_cbm)
+            init_cbm = v_cbm if entry_mode == "✏️ Edit Existing / WIP" else float(round(raw_cbm, 2))
+            cbm = st.number_input("Billed Volume (CBM) - Actual", min_value=0.0, step=0.1, value=init_cbm)
 
     # --- SECTION 3: FINANCIALS & COMMERCIAL TERMS ---
     st.subheader("💰 Financials & Commercial Terms")
@@ -723,12 +710,14 @@ elif page == "📊 Job Ledger & Status":
                 if st.session_state["active_job"] in job_options:
                     idx = job_options.index(st.session_state["active_job"]) + 1
                 
-                selected_job_no = st.selectbox(
-                    "Select a job to view full details & set it as the active job",
-                    options=["— Select job —"] + job_options,
-                    index=idx,
-                    key="ledger_job_select"
-                )
+                c_sel, _ = st.columns([1, 1])
+                with c_sel:
+                    selected_job_no = st.selectbox(
+                        "Select a job to view full details & set it as the active job",
+                        options=["— Select job —"] + job_options,
+                        index=idx,
+                        key="ledger_job_select"
+                    )
                 if selected_job_no and selected_job_no != "— Select job —":
                     if st.session_state["active_job"] != selected_job_no:
                         st.session_state["active_job"] = selected_job_no
@@ -782,8 +771,10 @@ elif page == "📂 Job Workspace & Checklist":
                 if j["job_number"] == st.session_state["active_job"]:
                     idx = i
                     break
-                    
-        selected = st.selectbox("Job", job_labels, index=idx, key="ws_job_select")
+        
+        c_job, _ = st.columns([1, 1])
+        with c_job:            
+            selected = st.selectbox("Job", job_labels, index=idx, key="ws_job_select")
         job = jobs[job_labels.index(selected)]
         
         if job["job_number"] != st.session_state["active_job"]:
@@ -795,60 +786,9 @@ elif page == "📂 Job Workspace & Checklist":
         
         try:
             view = build_checklist_view(country, root)
-            if not view.get("phases"):
-                raise ValueError("Empty phases returned")
             s = view["summary"]
         except Exception:
-            import json
-            status_file = root / "_Checklist_Status.json"
-            saved_status = {}
-            if status_file.exists():
-                try:
-                    with open(status_file, "r", encoding="utf-8") as f:
-                        saved_status = json.load(f)
-                except: pass
-
-            def get_stat(phase_k, n):
-                st_dict = saved_status.get(phase_k, {})
-                return st_dict.get(str(n), st_dict.get(n, "Pending"))
-
-            default_phases = [
-                {"key": "A_Pre_Shipment", "title": "A · Pre-Shipment", "docs": [
-                    {"num": 1, "document": "Commercial Invoice", "saved_status": get_stat("A_Pre_Shipment", 1)},
-                    {"num": 2, "document": "Packing List", "saved_status": get_stat("A_Pre_Shipment", 2)},
-                    {"num": 3, "document": "Export Valuation Declaration", "saved_status": get_stat("A_Pre_Shipment", 3)},
-                    {"num": 4, "document": "Booking Confirmation / DDP Quote", "saved_status": get_stat("A_Pre_Shipment", 4)},
-                ]},
-                {"key": "B_Shipment_Customs_Port", "title": "B · Shipment / Customs", "docs": [
-                    {"num": 1, "document": "Customs Shipping Bill", "saved_status": get_stat("B_Shipment_Customs_Port", 1)},
-                    {"num": 2, "document": "VGM Declaration", "saved_status": get_stat("B_Shipment_Customs_Port", 2)},
-                    {"num": 3, "document": "Draft Bill of Lading", "saved_status": get_stat("B_Shipment_Customs_Port", 3)},
-                    {"num": 4, "document": "Original Bill of Lading (OBL)", "saved_status": get_stat("B_Shipment_Customs_Port", 4)},
-                ]},
-                {"key": "C_Post_Shipment_Bank_Buyer", "title": "C · Post-Shipment / Bank", "docs": [
-                    {"num": 1, "document": "Bank Covering Letter", "saved_status": get_stat("C_Post_Shipment_Bank_Buyer", 1)},
-                    {"num": 2, "document": "Foreign Remittance Certificate", "saved_status": get_stat("C_Post_Shipment_Bank_Buyer", 2)},
-                    {"num": 3, "document": "e-BRC / Bank Realization", "saved_status": get_stat("C_Post_Shipment_Bank_Buyer", 3)},
-                ]}
-            ]
-            
-            t_docs = sum(len(p["docs"]) for p in default_phases)
-            done_docs = sum(1 for p in default_phases for d in p["docs"] if d["saved_status"] in ["Done", "N/A"])
-            in_prog = sum(1 for p in default_phases for d in p["docs"] if d["saved_status"] == "In Progress")
-            
-            view = {
-                "phases": default_phases,
-                "complexity": "Standard (Unmapped Country)",
-                "ports": "Any Port",
-                "languages": "English",
-                "key_risks": "Unmapped Country: Verify local import rules, ECTN, and licensing manually.",
-                "summary": {
-                    "pct": int((done_docs / t_docs) * 100) if t_docs else 0, 
-                    "done": done_docs, 
-                    "pending": t_docs - done_docs - in_prog, 
-                    "in_progress": in_prog
-                }
-            }
+            view = {"phases": [], "summary": {"pct": 0, "done": 0, "pending": 0, "in_progress": 0}}
             s = view["summary"]
 
         h1, h2, h3, h4 = st.columns([2, 1, 1, 1])
@@ -867,8 +807,8 @@ elif page == "📂 Job Workspace & Checklist":
             with c1:
                 st.markdown("**Country profile**")
                 st.write(f"Complexity: **{view.get('complexity') or '—'}**")
-                st.write(f"Ports: **{view.get('ports') or '—'}**")
-                st.write(f"Language: **{view.get('languages') or '—'}**")
+                st.write(f"Ports: {view.get('ports') or '—'}**")
+                st.write(f"Language: {view.get('languages') or '—'}**")
             with c2:
                 st.markdown("**Phase snapshot**")
                 for phase in view["phases"]:
@@ -879,9 +819,8 @@ elif page == "📂 Job Workspace & Checklist":
             if view.get("key_risks"):
                 st.warning(f"**Risks:** {view['key_risks']}")
 
-        # ----- Native Download Buttons (Cloud Stream) -----
+        # ----- Documents (Cloud Sync) -----
         with sub_docs:
-            st.info("These buttons securely stream the raw file directly from Supabase memory to your computer, completely bypassing browser caching and PDF text-render bugs.")
             cloud_prefix = job.get("cloud_path")
             phase_titles = {
                 "A_Pre_Shipment": "A · Pre-Shipment",
@@ -904,22 +843,8 @@ elif page == "📂 Job Workspace & Checklist":
                                 c1, c2 = st.columns([5, 1])
                                 c1.write(obj["name"])
                                 file_path = f"{phase_path}/{obj['name']}"
-                                
-                                # Fetch raw bytes securely directly from cloud memory
-                                try:
-                                    file_bytes = supabase.storage.from_("breezypro-docs").download(file_path)
-                                    mime_type, _ = mimetypes.guess_type(obj["name"])
-                                    
-                                    c2.download_button(
-                                        label="Download File",
-                                        data=file_bytes,
-                                        file_name=obj["name"],
-                                        mime=mime_type or "application/octet-stream",
-                                        key=f"dl_{obj['name']}_{job['job_number']}",
-                                        use_container_width=True
-                                    )
-                                except Exception as dl_e:
-                                    c2.error("Fetching...")
+                                public_url = supabase.storage.from_("breezypro-docs").get_public_url(file_path) + "?download="
+                                c2.link_button("Download", public_url, use_container_width=True)
                     except Exception as e:
                         pass 
 
@@ -961,12 +886,11 @@ elif page == "📂 Job Workspace & Checklist":
                         if bits:
                             st.caption(" · ".join(bits))
                     with right:
-                        safe_id = d.get('key', f"{phase_key}_{d.get('num', 0)}")
                         new_st = st.selectbox(
                             "Status",
                             STATUS_OPTIONS,
                             index=STATUS_OPTIONS.index(d["saved_status"]) if d["saved_status"] in STATUS_OPTIONS else 0,
-                            key=f"st_{safe_id}_{job['job_number']}",
+                            key=f"st_{d['key']}_{job['job_number']}",
                             label_visibility="collapsed",
                         )
                         if new_st != d["saved_status"]:
@@ -979,20 +903,22 @@ elif page == "📂 Job Workspace & Checklist":
             st.caption("Generate phase-specific auxiliary documents and distribute core documents.")
             
             st.markdown("#### Generate Auxiliary Documents")
-            doc_choice = st.selectbox(
-                "Select Phase & Document",
-                [
-                    "--- PHASE 1: PRE-SHIPMENT ---",
-                    "DDP Quotation (RO-RO)", 
-                    "DDP Quotation (Flat Rack)", 
-                    "--- PHASE 3: CUSTOMS & PORT ---",
-                    "Tax Invoice", 
-                    "--- PHASE 4: POST-SHIPMENT (Doc & Banking) ---",
-                    "Document Handover Letter", 
-                    "Foreign Remittance"
-                ],
-                key="more_doc_choice",
-            )
+            c_doc, _ = st.columns([1, 1])
+            with c_doc:
+                doc_choice = st.selectbox(
+                    "Select Phase & Document",
+                    [
+                        "--- PHASE 1: PRE-SHIPMENT ---",
+                        "DDP Quotation (RO-RO)", 
+                        "DDP Quotation (Flat Rack)", 
+                        "--- PHASE 3: CUSTOMS & PORT ---",
+                        "Tax Invoice", 
+                        "--- PHASE 4: POST-SHIPMENT (Doc & Banking) ---",
+                        "Document Handover Letter", 
+                        "Foreign Remittance"
+                    ],
+                    key="more_doc_choice",
+                )
 
             if "---" not in doc_choice:
                 with st.form(key="more_doc_form"):
