@@ -273,22 +273,20 @@ else:
 if page == "📝 Dispatch & Job Entry":
     st.markdown("Log new export movements, edit active jobs, and enforce statutory compliance rules.")
     
-    # --- OFFLINE QUOTATION TOOLS ---
-    with st.expander("🧮 Offline DDP Quotation Tools", expanded=False):
-        st.caption("Use these raw Excel templates to calculate manual door-to-door quotes before creating an official job.")
-        t_c1, t_c2 = st.columns(2)
-        template_dir = ERP_ROOT / "00_Masters" / "Templates" / "Common"
-        fr_file = template_dir / "CLEAN_DDP_FR_Template.xlsx"
-        roro_file = template_dir / "CLEAN_DDP_RORO_Template.xlsx"
-        with t_c1:
-            if roro_file.exists():
-                with open(roro_file, "rb") as f: st.download_button("🚢 Download DDP (RO-RO) Template", f, file_name=roro_file.name, use_container_width=True)
-        with t_c2:
-            if fr_file.exists():
-                with open(fr_file, "rb") as f: st.download_button("🏗️ Download DDP (Flat Rack) Template", f, file_name=fr_file.name, use_container_width=True)
-
     all_countries = list_countries()
-    
+    compliance_db = {}
+    for c in all_countries:
+        rules = get_country(c) or {}
+        ports_str = rules.get("main_ports") or "Main port"
+        ports = [x.strip() for x in ports_str.replace("/", ",").split(",") if x.strip()]
+        compliance_db[c.title() if c != "IVORY COAST" else "Ivory Coast"] = {
+            "ports": ports or ["Main Port"],
+            "cert": None, "license": None, "tracking": None,
+            "risk": rules.get("key_risks") or "See full country checklist",
+            "raw_key": c,
+        }
+    country_list = sorted(compliance_db.keys()) + ["Other"]
+
     # --- DB FETCH FOR AUTO-FILL ---
     try:
         with engine.connect() as conn:
@@ -890,8 +888,22 @@ elif page == "📂 Job Workspace & Checklist":
         # ----- Document Engine -----
         with sub_engine:
             st.markdown("### 📄 Document Engine")
-            st.caption("Generate phase-specific auxiliary documents and distribute core documents.")
+            st.caption("Generate auxiliary documents, download blank templates, and distribute core documents.")
             
+            st.markdown("#### Blank Master Templates")
+            t_c1, t_c2 = st.columns(2)
+            template_dir = ERP_ROOT / "00_Masters" / "Templates" / "Common"
+            fr_file = template_dir / "CLEAN_DDP_FR_Template.xlsx"
+            roro_file = template_dir / "CLEAN_DDP_RORO_Template.xlsx"
+            with t_c1:
+                if roro_file.exists():
+                    with open(roro_file, "rb") as f: st.download_button("🚢 Blank Commercial Template (RO-RO)", f, file_name=roro_file.name, use_container_width=True)
+            with t_c2:
+                if fr_file.exists():
+                    with open(fr_file, "rb") as f: st.download_button("🏗️ Blank Commercial Template (Flat Rack)", f, file_name=fr_file.name, use_container_width=True)
+
+            st.divider()
+
             st.markdown("#### Generate Auxiliary Documents")
             c_doc, _ = st.columns([1, 1])
             with c_doc:
@@ -899,8 +911,8 @@ elif page == "📂 Job Workspace & Checklist":
                     "Select Phase & Document",
                     [
                         "--- PHASE 1: PRE-SHIPMENT ---",
-                        "DDP Quotation (RO-RO)", 
-                        "DDP Quotation (Flat Rack)", 
+                        "Commercial Quotation (RO-RO)", 
+                        "Commercial Quotation (Flat Rack)", 
                         "--- PHASE 3: CUSTOMS & PORT ---",
                         "Tax Invoice", 
                         "--- PHASE 4: POST-SHIPMENT (Doc & Banking) ---",
@@ -918,7 +930,7 @@ elif page == "📂 Job Workspace & Checklist":
 
                     extra = {}
 
-                    if "DDP Quotation" in doc_choice:
+                    if "Quotation" in doc_choice:
                         extra["ddp_mode"] = "RORO" if "RO-RO" in doc_choice else "FR"
                         st.info("The pricing table itself (13 line items) is left blank in the generated file for you to enter manually.")
 
@@ -971,7 +983,7 @@ elif page == "📂 Job Workspace & Checklist":
                                 job_data.update(extra)
 
                             doc_type_map = {
-                                "DDP Quotation (RO-RO)": "ddp_quotation", "DDP Quotation (Flat Rack)": "ddp_quotation",
+                                "Commercial Quotation (RO-RO)": "ddp_quotation", "Commercial Quotation (Flat Rack)": "ddp_quotation",
                                 "Document Handover Letter": "document_handover", "Tax Invoice": "tax_invoice",
                                 "Foreign Remittance": "foreign_remittance",
                             }
