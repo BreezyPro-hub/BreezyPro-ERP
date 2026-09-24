@@ -268,6 +268,18 @@ if st.session_state["active_job"]:
 else:
     st.sidebar.info("📌 **No Job Selected**\n\nSelect a job in the Ledger or Workspace to set it globally.")
 
+# --- GLOBAL UTILITIES ---
+st.sidebar.divider()
+with st.sidebar.expander("📥 Blank Master Templates", expanded=False):
+    st.caption("Raw Excel templates for manual offline quotes.")
+    template_dir = ERP_ROOT / "00_Masters" / "Templates" / "Common"
+    fr_file = template_dir / "CLEAN_DDP_FR_Template.xlsx"
+    roro_file = template_dir / "CLEAN_DDP_RORO_Template.xlsx"
+    if roro_file.exists():
+        with open(roro_file, "rb") as f: st.download_button("🚢 DDP (RO-RO)", f, file_name=roro_file.name, use_container_width=True)
+    if fr_file.exists():
+        with open(fr_file, "rb") as f: st.download_button("🏗️ DDP (Flat Rack)", f, file_name=fr_file.name, use_container_width=True)
+
 
 # --- PAGE 1: CREATE JOB ---
 if page == "📝 Dispatch & Job Entry":
@@ -644,7 +656,7 @@ if page == "📝 Dispatch & Job Entry":
                 st.error(f"Database error: {e}")
 
 
-# --- PAGE 2: JOB Ledger & STATUS ---
+# --- PAGE 2: JOB LEDGER & STATUS ---
 elif page == "📊 Job Ledger & Status":
     st.subheader("📊 Operational Job Ledger & Status Tracking")
     st.markdown("Filter jobs below, then **select a job** to open its detail panel and set it as active.")
@@ -753,7 +765,7 @@ elif page == "📊 Job Ledger & Status":
         st.warning(f"Could not load job ledger table: {e}")
 
 
-# --- PAGE 3: JOB WORKSPACE & DOCUMENT ENGINE ---
+# --- PAGE 4: JOB WORKSPACE (simple 3-panel + Generate More) ---
 elif page == "📂 Job Workspace & Checklist":
     st.subheader("Job Workspace")
     st.caption("Pick a job → review status → download docs → update checklist.")
@@ -912,7 +924,7 @@ elif page == "📂 Job Workspace & Checklist":
                         pass 
 
             if not found_files:
-                st.info("No documents found in the cloud yet. Save the job from Dispatch tab first.")
+                st.info("No documents found in the cloud yet. Save the job from Dispatch or use Export Document Generator.")
 
         # ----- Checklist -----
         with sub_check:
@@ -963,23 +975,9 @@ elif page == "📂 Job Workspace & Checklist":
 
         # ----- Document Engine -----
         with sub_engine:
-            st.markdown("### 📄 Lifecycle Document Engine")
+            st.markdown("### 📄 Document Engine")
             st.caption("Generate phase-specific auxiliary documents and distribute core documents.")
             
-            with st.expander("📥 Master Template Library (Blank Downloads)", expanded=False):
-                st.caption("Raw Excel templates for manual quotes outside the system.")
-                t_c1, t_c2 = st.columns(2)
-                template_dir = ERP_ROOT / "00_Masters" / "Templates" / "Common"
-                fr_file = template_dir / "CLEAN_DDP_FR_Template.xlsx"
-                roro_file = template_dir / "CLEAN_DDP_RORO_Template.xlsx"
-                
-                with t_c1:
-                    if roro_file.exists():
-                        with open(roro_file, "rb") as f: st.download_button("🚢 Download DDP (RO-RO) Template", f, file_name=roro_file.name, use_container_width=True)
-                with t_c2:
-                    if fr_file.exists():
-                        with open(fr_file, "rb") as f: st.download_button("🏗️ Download DDP (Flat Rack) Template", f, file_name=fr_file.name, use_container_width=True)
-
             st.markdown("#### Generate Auxiliary Documents")
             doc_choice = st.selectbox(
                 "Select Phase & Document",
