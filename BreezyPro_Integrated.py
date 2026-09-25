@@ -273,6 +273,27 @@ else:
 if page == "📝 Dispatch & Job Entry":
     st.markdown("Log new export movements, edit active jobs, and enforce statutory compliance rules.")
     
+    # --- OFFLINE QUOTATION TOOLS ---
+    with st.expander("🧮 Offline Quotation Templates", expanded=False):
+        st.caption("Use these raw Excel templates to calculate manual door-to-door quotes before creating an official job.")
+        t_c1, t_c2, t_c3 = st.columns(3)
+        template_dir = ERP_ROOT / "00_Masters" / "Templates" / "Common"
+        roro_file = template_dir / "CLEAN_DDP_RORO_Template.xlsx"
+        fr_file = template_dir / "CLEAN_DDP_FR_Template.xlsx"
+        air_file = template_dir / "CLEAN_AIR_Template.xlsx"
+        
+        with t_c1:
+            if roro_file.exists():
+                with open(roro_file, "rb") as f: st.download_button("🚢 Quote Template (RO-RO)", f, file_name=roro_file.name, use_container_width=True)
+        with t_c2:
+            if fr_file.exists():
+                with open(fr_file, "rb") as f: st.download_button("🏗️ Quote Template (Flat Rack)", f, file_name=fr_file.name, use_container_width=True)
+        with t_c3:
+            if air_file.exists():
+                with open(air_file, "rb") as f: st.download_button("✈️ Quote Template (Airfreight)", f, file_name=air_file.name, use_container_width=True)
+            else:
+                st.button("✈️ Quote Template Missing", disabled=True, use_container_width=True)
+
     all_countries = list_countries()
     compliance_db = {}
     for c in all_countries:
@@ -423,58 +444,57 @@ if page == "📝 Dispatch & Job Entry":
                 statutory_license = st.text_input("Import License / FDI Number", value=v_fdi)
 
     # --- SECTION 2: CARGO SPECIFICATIONS & DIMENSIONS ---
-    # --- SECTION 2: CARGO SPECIFICATIONS & DIMENSIONS ---
-st.subheader("📦 Cargo Specifications & Dimensions")
-with st.container(border=True):
-    col_c1, col_c2 = st.columns(2)
-    with col_c1:
-        cargo_desc = st.text_area("Commodity", value=v_cargo, height=110)
-        selected_hs = st.selectbox("HS Code", hs_code_list, index=idx_hs)
-        if selected_hs == "Custom/Other":
-            hs_code = st.text_input("Enter Custom HS Code", value=v_hs if idx_hs == 0 else "")
-        else:
-            hs_code = selected_hs.split(" - ")[0] 
-        package_type = st.selectbox("Package Type", ["Units", "Wooden Crates", "Pallets", "Containers"], index=safe_idx(["Units", "Wooden Crates", "Pallets", "Containers"], v_pkg))
-        
-        wt_c1, wt_c2 = st.columns(2)
-        with wt_c1:
-            gross_weight = st.number_input("Gross Weight (KGs)", min_value=0.0, step=0.1, value=v_gw)
-        with wt_c2:
-            net_weight = st.number_input("Net Weight (KGs)", min_value=0.0, step=0.1, value=v_nw)
+    st.subheader("📦 Cargo Specifications & Dimensions")
+    with st.container(border=True):
+        col_c1, col_c2 = st.columns(2)
+        with col_c1:
+            cargo_desc = st.text_area("Commodity", value=v_cargo, height=110)
+            selected_hs = st.selectbox("HS Code", hs_code_list, index=idx_hs)
+            if selected_hs == "Custom/Other":
+                hs_code = st.text_input("Enter Custom HS Code", value=v_hs if idx_hs == 0 else "")
+            else:
+                hs_code = selected_hs.split(" - ")[0] 
+            package_type = st.selectbox("Package Type", ["Units", "Wooden Crates", "Pallets", "Containers"], index=safe_idx(["Units", "Wooden Crates", "Pallets", "Containers"], v_pkg))
+            
+            wt_c1, wt_c2 = st.columns(2)
+            with wt_c1:
+                gross_weight = st.number_input("Gross Weight (KGs)", min_value=0.0, step=0.1, value=v_gw)
+            with wt_c2:
+                net_weight = st.number_input("Net Weight (KGs)", min_value=0.0, step=0.1, value=v_nw)
 
-    with col_c2:
-        st.markdown("**CBM Calculator**")
-        dim_col1, dim_col2 = st.columns(2)
-        with dim_col1:
-            qty = st.number_input("Quantity", min_value=1, value=1)
-        with dim_col2:
-            dim_unit = st.selectbox("Unit", ["Meters", "Centimeters", "Inches"])
+        with col_c2:
+            st.markdown("**CBM Calculator**")
+            dim_col1, dim_col2 = st.columns(2)
+            with dim_col1:
+                qty = st.number_input("Quantity", min_value=1, value=1)
+            with dim_col2:
+                dim_unit = st.selectbox("Unit", ["Meters", "Centimeters", "Inches"])
+                
+            d1, d2, d3 = st.columns(3)
+            l = d1.number_input("L", min_value=0.0, value=11.16)
+            w = d2.number_input("W", min_value=0.0, value=2.56)
+            h = d3.number_input("H", min_value=0.0, value=3.91)
             
-        d1, d2, d3 = st.columns(3)
-        l = d1.number_input("L", min_value=0.0, value=11.16)
-        w = d2.number_input("W", min_value=0.0, value=2.56)
-        h = d3.number_input("H", min_value=0.0, value=3.91)
-        
-        if dim_unit == "Meters":
-            raw_cbm = l * w * h * qty
-        elif dim_unit == "Centimeters":
-            raw_cbm = (l * w * h * qty) / 1000000.0
-        else:
-            raw_cbm = (l * w * h * qty) / 61023.744
-        
-        calculated_cbm = float(round(raw_cbm, 2))
-        
-        # Show the live mathematical result instantly above the input box
-        st.markdown(f"> **Live Math:** `{l} x {w} x {h} x {qty} = {calculated_cbm} CBM`")
-        
-        # Smart Routing: Auto-update if user changes dims, otherwise keep DB value
-        is_default_dims = (l == 11.16 and w == 2.56 and h == 3.91)
-        if entry_mode == "✏️ Edit Existing / WIP" and is_default_dims:
-            active_cbm = v_cbm
-        else:
-            active_cbm = calculated_cbm
+            if dim_unit == "Meters":
+                raw_cbm = l * w * h * qty
+            elif dim_unit == "Centimeters":
+                raw_cbm = (l * w * h * qty) / 1000000.0
+            else:
+                raw_cbm = (l * w * h * qty) / 61023.744
             
-        cbm = st.number_input("Billed Volume (CBM) - Actual", min_value=0.0, step=0.1, value=active_cbm)
+            calculated_cbm = float(round(raw_cbm, 2))
+            
+            # Show the live mathematical result instantly above the input box
+            st.markdown(f"> **Live Math:** `{l} x {w} x {h} x {qty} = {calculated_cbm} CBM`")
+            
+            # Smart Routing: Auto-update if user changes dims, otherwise keep DB value
+            is_default_dims = (l == 11.16 and w == 2.56 and h == 3.91)
+            if entry_mode == "✏️ Edit Existing / WIP" and is_default_dims:
+                active_cbm = v_cbm
+            else:
+                active_cbm = calculated_cbm
+                
+            cbm = st.number_input("Billed Volume (CBM) - Actual", min_value=0.0, step=0.1, value=active_cbm)
 
     # --- SECTION 3: FINANCIALS & COMMERCIAL TERMS ---
     st.subheader("💰 Financials & Commercial Terms")
@@ -642,7 +662,6 @@ with st.container(border=True):
             except Exception as e:
                 st.error(f"Database error: {e}")
 
-
 # --- PAGE 2: JOB LEDGER & STATUS ---
 elif page == "📊 Job Ledger & Status":
     st.subheader("📊 Operational Job Ledger & Status Tracking")
@@ -753,7 +772,6 @@ elif page == "📊 Job Ledger & Status":
     except Exception as e:
         st.warning(f"Could not load job ledger table: {e}")
 
-
 # --- PAGE 4: JOB WORKSPACE (simple 3-panel + Generate More) ---
 elif page == "📂 Job Workspace & Checklist":
     st.subheader("Job Workspace")
@@ -786,9 +804,60 @@ elif page == "📂 Job Workspace & Checklist":
         
         try:
             view = build_checklist_view(country, root)
+            if not view.get("phases"):
+                raise ValueError("Empty phases returned")
             s = view["summary"]
         except Exception:
-            view = {"phases": [], "summary": {"pct": 0, "done": 0, "pending": 0, "in_progress": 0}}
+            import json
+            status_file = root / "_Checklist_Status.json"
+            saved_status = {}
+            if status_file.exists():
+                try:
+                    with open(status_file, "r", encoding="utf-8") as f:
+                        saved_status = json.load(f)
+                except: pass
+
+            def get_stat(phase_k, n):
+                st_dict = saved_status.get(phase_k, {})
+                return st_dict.get(str(n), st_dict.get(n, "Pending"))
+
+            default_phases = [
+                {"key": "A_Pre_Shipment", "title": "A · Pre-Shipment", "docs": [
+                    {"num": 1, "document": "Commercial Invoice", "saved_status": get_stat("A_Pre_Shipment", 1)},
+                    {"num": 2, "document": "Packing List", "saved_status": get_stat("A_Pre_Shipment", 2)},
+                    {"num": 3, "document": "Export Valuation Declaration", "saved_status": get_stat("A_Pre_Shipment", 3)},
+                    {"num": 4, "document": "Booking Confirmation / DDP Quote", "saved_status": get_stat("A_Pre_Shipment", 4)},
+                ]},
+                {"key": "B_Shipment_Customs_Port", "title": "B · Shipment / Customs", "docs": [
+                    {"num": 1, "document": "Customs Shipping Bill", "saved_status": get_stat("B_Shipment_Customs_Port", 1)},
+                    {"num": 2, "document": "VGM Declaration", "saved_status": get_stat("B_Shipment_Customs_Port", 2)},
+                    {"num": 3, "document": "Draft Bill of Lading", "saved_status": get_stat("B_Shipment_Customs_Port", 3)},
+                    {"num": 4, "document": "Original Bill of Lading (OBL)", "saved_status": get_stat("B_Shipment_Customs_Port", 4)},
+                ]},
+                {"key": "C_Post_Shipment_Bank_Buyer", "title": "C · Post-Shipment / Bank", "docs": [
+                    {"num": 1, "document": "Bank Covering Letter", "saved_status": get_stat("C_Post_Shipment_Bank_Buyer", 1)},
+                    {"num": 2, "document": "Foreign Remittance Certificate", "saved_status": get_stat("C_Post_Shipment_Bank_Buyer", 2)},
+                    {"num": 3, "document": "e-BRC / Bank Realization", "saved_status": get_stat("C_Post_Shipment_Bank_Buyer", 3)},
+                ]}
+            ]
+            
+            t_docs = sum(len(p["docs"]) for p in default_phases)
+            done_docs = sum(1 for p in default_phases for d in p["docs"] if d["saved_status"] in ["Done", "N/A"])
+            in_prog = sum(1 for p in default_phases for d in p["docs"] if d["saved_status"] == "In Progress")
+            
+            view = {
+                "phases": default_phases,
+                "complexity": "Standard (Unmapped Country)",
+                "ports": "Any Port",
+                "languages": "English",
+                "key_risks": "Unmapped Country: Verify local import rules, ECTN, and licensing manually.",
+                "summary": {
+                    "pct": int((done_docs / t_docs) * 100) if t_docs else 0, 
+                    "done": done_docs, 
+                    "pending": t_docs - done_docs - in_prog, 
+                    "in_progress": in_prog
+                }
+            }
             s = view["summary"]
 
         h1, h2, h3, h4 = st.columns([2, 1, 1, 1])
@@ -900,22 +969,8 @@ elif page == "📂 Job Workspace & Checklist":
         # ----- Document Engine -----
         with sub_engine:
             st.markdown("### 📄 Document Engine")
-            st.caption("Generate auxiliary documents, download blank templates, and distribute core documents.")
+            st.caption("Generate phase-specific auxiliary documents and distribute core documents.")
             
-            st.markdown("#### Blank Master Templates")
-            t_c1, t_c2 = st.columns(2)
-            template_dir = ERP_ROOT / "00_Masters" / "Templates" / "Common"
-            fr_file = template_dir / "CLEAN_DDP_FR_Template.xlsx"
-            roro_file = template_dir / "CLEAN_DDP_RORO_Template.xlsx"
-            with t_c1:
-                if roro_file.exists():
-                    with open(roro_file, "rb") as f: st.download_button("🚢 Blank Commercial Template (RO-RO)", f, file_name=roro_file.name, use_container_width=True)
-            with t_c2:
-                if fr_file.exists():
-                    with open(fr_file, "rb") as f: st.download_button("🏗️ Blank Commercial Template (Flat Rack)", f, file_name=fr_file.name, use_container_width=True)
-
-            st.divider()
-
             st.markdown("#### Generate Auxiliary Documents")
             c_doc, _ = st.columns([1, 1])
             with c_doc:
