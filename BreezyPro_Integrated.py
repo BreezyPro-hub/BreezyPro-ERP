@@ -423,25 +423,26 @@ if page == "📝 Dispatch & Job Entry":
                 statutory_license = st.text_input("Import License / FDI Number", value=v_fdi)
 
     # --- SECTION 2: CARGO SPECIFICATIONS & DIMENSIONS ---
-    st.subheader("📦 Cargo Specifications & Dimensions")
-    with st.container(border=True):
-        col_c1, col_c2 = st.columns(2)
-        with col_c1:
-            cargo_desc = st.text_area("Commodity", value=v_cargo, height=110)
-            selected_hs = st.selectbox("HS Code", hs_code_list, index=idx_hs)
-            if selected_hs == "Custom/Other":
-                hs_code = st.text_input("Enter Custom HS Code", value=v_hs if idx_hs == 0 else "")
-            else:
-                hs_code = selected_hs.split(" - ")[0] 
-            package_type = st.selectbox("Package Type", ["Units", "Wooden Crates", "Pallets", "Containers"], index=safe_idx(["Units", "Wooden Crates", "Pallets", "Containers"], v_pkg))
-            
-            wt_c1, wt_c2 = st.columns(2)
-            with wt_c1:
-                gross_weight = st.number_input("Gross Weight (KGs)", min_value=0.0, step=0.1, value=v_gw)
-            with wt_c2:
-                net_weight = st.number_input("Net Weight (KGs)", min_value=0.0, step=0.1, value=v_nw)
+    # --- SECTION 2: CARGO SPECIFICATIONS & DIMENSIONS ---
+st.subheader("📦 Cargo Specifications & Dimensions")
+with st.container(border=True):
+    col_c1, col_c2 = st.columns(2)
+    with col_c1:
+        cargo_desc = st.text_area("Commodity", value=v_cargo, height=110)
+        selected_hs = st.selectbox("HS Code", hs_code_list, index=idx_hs)
+        if selected_hs == "Custom/Other":
+            hs_code = st.text_input("Enter Custom HS Code", value=v_hs if idx_hs == 0 else "")
+        else:
+            hs_code = selected_hs.split(" - ")[0] 
+        package_type = st.selectbox("Package Type", ["Units", "Wooden Crates", "Pallets", "Containers"], index=safe_idx(["Units", "Wooden Crates", "Pallets", "Containers"], v_pkg))
+        
+        wt_c1, wt_c2 = st.columns(2)
+        with wt_c1:
+            gross_weight = st.number_input("Gross Weight (KGs)", min_value=0.0, step=0.1, value=v_gw)
+        with wt_c2:
+            net_weight = st.number_input("Net Weight (KGs)", min_value=0.0, step=0.1, value=v_nw)
 
-        with col_c2:
+    with col_c2:
         st.markdown("**CBM Calculator**")
         dim_col1, dim_col2 = st.columns(2)
         with dim_col1:
