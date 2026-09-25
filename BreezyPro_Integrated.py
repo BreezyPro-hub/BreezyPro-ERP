@@ -273,27 +273,6 @@ else:
 if page == "📝 Dispatch & Job Entry":
     st.markdown("Log new export movements, edit active jobs, and enforce statutory compliance rules.")
     
-    # --- OFFLINE QUOTATION TOOLS ---
-    with st.expander("🧮 Offline Quotation Templates", expanded=False):
-        st.caption("Use these raw Excel templates to calculate manual door-to-door quotes before creating an official job.")
-        t_c1, t_c2, t_c3 = st.columns(3)
-        template_dir = ERP_ROOT / "00_Masters" / "Templates" / "Common"
-        roro_file = template_dir / "CLEAN_DDP_RORO_Template.xlsx"
-        fr_file = template_dir / "CLEAN_DDP_FR_Template.xlsx"
-        air_file = template_dir / "CLEAN_AIR_Template.xlsx"
-        
-        with t_c1:
-            if roro_file.exists():
-                with open(roro_file, "rb") as f: st.download_button("🚢 Quote Template (RO-RO)", f, file_name=roro_file.name, use_container_width=True)
-        with t_c2:
-            if fr_file.exists():
-                with open(fr_file, "rb") as f: st.download_button("🏗️ Quote Template (Flat Rack)", f, file_name=fr_file.name, use_container_width=True)
-        with t_c3:
-            if air_file.exists():
-                with open(air_file, "rb") as f: st.download_button("✈️ Quote Template (Airfreight)", f, file_name=air_file.name, use_container_width=True)
-            else:
-                st.button("✈️ Quote Template Missing", disabled=True, use_container_width=True)
-
     all_countries = list_countries()
     compliance_db = {}
     for c in all_countries:
@@ -955,11 +934,12 @@ elif page == "📂 Job Workspace & Checklist":
                         if bits:
                             st.caption(" · ".join(bits))
                     with right:
+                        safe_id = d.get('key', f"{phase_key}_{d.get('num', 0)}")
                         new_st = st.selectbox(
                             "Status",
                             STATUS_OPTIONS,
                             index=STATUS_OPTIONS.index(d["saved_status"]) if d["saved_status"] in STATUS_OPTIONS else 0,
-                            key=f"st_{d['key']}_{job['job_number']}",
+                            key=f"st_{safe_id}_{job['job_number']}",
                             label_visibility="collapsed",
                         )
                         if new_st != d["saved_status"]:
@@ -971,6 +951,27 @@ elif page == "📂 Job Workspace & Checklist":
             st.markdown("### 📄 Document Engine")
             st.caption("Generate phase-specific auxiliary documents and distribute core documents.")
             
+            st.markdown("#### Offline Quotation Templates")
+            t_c1, t_c2, t_c3 = st.columns(3)
+            template_dir = ERP_ROOT / "00_Masters" / "Templates" / "Common"
+            roro_file = template_dir / "CLEAN_DDP_RORO_Template.xlsx"
+            fr_file = template_dir / "CLEAN_DDP_FR_Template.xlsx"
+            air_file = template_dir / "CLEAN_AIR_Template.xlsx"
+            
+            with t_c1:
+                if roro_file.exists():
+                    with open(roro_file, "rb") as f: st.download_button("🚢 Quote Template (RO-RO)", f, file_name=roro_file.name, use_container_width=True)
+            with t_c2:
+                if fr_file.exists():
+                    with open(fr_file, "rb") as f: st.download_button("🏗️ Quote Template (Flat Rack)", f, file_name=fr_file.name, use_container_width=True)
+            with t_c3:
+                if air_file.exists():
+                    with open(air_file, "rb") as f: st.download_button("✈️ Quote Template (Airfreight)", f, file_name=air_file.name, use_container_width=True)
+                else:
+                    st.button("✈️ Quote Template Missing", disabled=True, use_container_width=True)
+
+            st.divider()
+
             st.markdown("#### Generate Auxiliary Documents")
             c_doc, _ = st.columns([1, 1])
             with c_doc:
