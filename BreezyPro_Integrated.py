@@ -442,27 +442,38 @@ if page == "📝 Dispatch & Job Entry":
                 net_weight = st.number_input("Net Weight (KGs)", min_value=0.0, step=0.1, value=v_nw)
 
         with col_c2:
-            st.markdown("**CBM Calculator**")
-            dim_col1, dim_col2 = st.columns(2)
-            with dim_col1:
-                qty = st.number_input("Quantity", min_value=1, value=1)
-            with dim_col2:
-                dim_unit = st.selectbox("Unit", ["Meters", "Centimeters", "Inches"])
-                
-            d1, d2, d3 = st.columns(3)
-            l = d1.number_input("L", min_value=0.0, value=11.16)
-            w = d2.number_input("W", min_value=0.0, value=2.56)
-            h = d3.number_input("H", min_value=0.0, value=3.91)
+        st.markdown("**CBM Calculator**")
+        dim_col1, dim_col2 = st.columns(2)
+        with dim_col1:
+            qty = st.number_input("Quantity", min_value=1, value=1)
+        with dim_col2:
+            dim_unit = st.selectbox("Unit", ["Meters", "Centimeters", "Inches"])
             
-            if dim_unit == "Meters":
-                raw_cbm = l * w * h * qty
-            elif dim_unit == "Centimeters":
-                raw_cbm = (l * w * h * qty) / 1000000.0
-            else:
-                raw_cbm = (l * w * h * qty) / 61023.744
-                
-            init_cbm = v_cbm if entry_mode == "✏️ Edit Existing / WIP" else float(round(raw_cbm, 2))
-            cbm = st.number_input("Billed Volume (CBM) - Actual", min_value=0.0, step=0.1, value=init_cbm)
+        d1, d2, d3 = st.columns(3)
+        l = d1.number_input("L", min_value=0.0, value=11.16)
+        w = d2.number_input("W", min_value=0.0, value=2.56)
+        h = d3.number_input("H", min_value=0.0, value=3.91)
+        
+        if dim_unit == "Meters":
+            raw_cbm = l * w * h * qty
+        elif dim_unit == "Centimeters":
+            raw_cbm = (l * w * h * qty) / 1000000.0
+        else:
+            raw_cbm = (l * w * h * qty) / 61023.744
+        
+        calculated_cbm = float(round(raw_cbm, 2))
+        
+        # Show the live mathematical result instantly above the input box
+        st.markdown(f"> **Live Math:** `{l} x {w} x {h} x {qty} = {calculated_cbm} CBM`")
+        
+        # Smart Routing: Auto-update if user changes dims, otherwise keep DB value
+        is_default_dims = (l == 11.16 and w == 2.56 and h == 3.91)
+        if entry_mode == "✏️ Edit Existing / WIP" and is_default_dims:
+            active_cbm = v_cbm
+        else:
+            active_cbm = calculated_cbm
+            
+        cbm = st.number_input("Billed Volume (CBM) - Actual", min_value=0.0, step=0.1, value=active_cbm)
 
     # --- SECTION 3: FINANCIALS & COMMERCIAL TERMS ---
     st.subheader("💰 Financials & Commercial Terms")
